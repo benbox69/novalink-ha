@@ -1,0 +1,417 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NovaLink",
+        "description": "Les quatre entités indispensables pour piloter le poêle, trouvées automatiquement si une carte NovaLink est présente.",
+        "data": {
+          "name": "Nom du poêle",
+          "power_switch": "Interrupteur marche/arrêt",
+          "temperature_sensor": "Sonde d'ambiance",
+          "state_sensor": "État du poêle",
+          "setpoint": "Consigne du poêle"
+        },
+        "data_description": {
+          "name": "Nom de l'appareil et de ses entités.",
+          "power_switch": "Allume et éteint le poêle.",
+          "temperature_sensor": "Température sur laquelle les modes régulent (sonde du poêle ou thermomètre de la pièce).",
+          "state_sensor": "État du poêle, en texte ou en code Micronova (0 éteint, 1–3 allumage, 4 travail, 5 nettoyage brasero, 6 nettoyage final, 7 veille).",
+          "setpoint": "Consigne du thermostat interne du poêle (EEPROM)."
+        }
+      },
+      "start": {
+        "title": "NovaLink",
+        "description": "NovaLink démarre aussitôt dans ce mode : il peut allumer ou éteindre le poêle. La puissance, le contact TERM, la présence, les alertes et les autres réglages sont dans Configurer.",
+        "data": {
+          "initial_preset": "Premier mode",
+          "comfort_target": "Confort",
+          "eco_target": "Éco",
+          "day_target": "Auto – jour",
+          "night_target": "Auto – nuit",
+          "day_start": "Début du jour",
+          "night_start": "Début de la nuit"
+        },
+        "data_description": {
+          "initial_preset": "Appliqué dès la validation.",
+          "comfort_target": "Le poêle reste allumé et régule seul (degrés entiers).",
+          "eco_target": "Cible du mode Éco.",
+          "day_target": "Cible du mode Auto le jour.",
+          "night_target": "Cible du mode Auto la nuit.",
+          "day_start": "Termine aussi la nuit silencieuse.",
+          "night_start": "Commence aussi la nuit silencieuse."
+        }
+      },
+      "reconfigure": {
+        "title": "NovaLink",
+        "description": "Les quatre entités indispensables pour piloter le poêle, trouvées automatiquement si une carte NovaLink est présente.",
+        "data": {
+          "power_switch": "Interrupteur marche/arrêt",
+          "temperature_sensor": "Sonde d'ambiance",
+          "state_sensor": "État du poêle",
+          "setpoint": "Consigne du poêle"
+        },
+        "data_description": {
+          "power_switch": "Allume et éteint le poêle.",
+          "temperature_sensor": "Température sur laquelle les modes régulent (sonde du poêle ou thermomètre de la pièce).",
+          "state_sensor": "État du poêle, en texte ou en code Micronova (0 éteint, 1–3 allumage, 4 travail, 5 nettoyage brasero, 6 nettoyage final, 7 veille).",
+          "setpoint": "Consigne du thermostat interne du poêle (EEPROM)."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Cette entité n'existe pas.",
+      "not_a_number": "Cette entité ne donne pas un nombre.",
+      "already_used": "Un autre poêle utilise déjà cette entité.",
+      "not_a_stove_state": "Cette entité ne donne pas un état de poêle connu."
+    },
+    "abort": {
+      "reconfigure_successful": "Entités de NovaLink mises à jour."
+    }
+  },
+  "selector": {
+    "preheat_strategy": {
+      "options": {
+        "slow": "Lent",
+        "medium": "Moyen",
+        "fast": "Rapide"
+      }
+    },
+    "initial_preset": {
+      "options": {
+        "auto": "Auto",
+        "eco": "Éco",
+        "comfort": "Confort",
+        "off": "Arrêt"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "entity_not_found": "Cette entité n'existe pas.",
+      "not_a_number": "Cette entité ne donne pas un nombre.",
+      "already_used": "Un autre poêle utilise déjà cette entité.",
+      "not_a_stove_state": "Cette entité ne donne pas un état de poêle connu."
+    },
+    "step": {
+      "init": {
+        "title": "NovaLink",
+        "description": "Entités et réglages. Une cible changée depuis le thermostat est temporaire : les cibles ci-dessous reviennent quand le mode change ou que le poêle s'éteint.",
+        "sections": {
+          "entities": {
+            "name": "Entités du poêle",
+            "data": {
+              "power_switch": "Interrupteur marche/arrêt",
+              "temperature_sensor": "Sonde d'ambiance",
+              "fallback_temperature_sensor": "Sonde du poêle",
+              "state_sensor": "État du poêle",
+              "setpoint": "Consigne du poêle",
+              "power_level": "Niveau de puissance",
+              "presence": "Présence",
+              "term_switch": "Demande de chauffe (TERM)",
+              "outdoor_temperature_sensor": "Température extérieure",
+              "smoke_temperature_sensor": "Température des fumées",
+              "heartbeat": "Battement NovaLink",
+              "pellet_level_sensor": "Niveau de granulés"
+            },
+            "data_description": {
+              "power_switch": "Allume et éteint le poêle.",
+              "temperature_sensor": "Température sur laquelle les modes régulent (sonde du poêle ou thermomètre de la pièce).",
+              "fallback_temperature_sensor": "Facultatif, si la sonde ci-dessus est ailleurs dans la pièce : sert de secours, pour la température maximale et pour la consigne du poêle.",
+              "state_sensor": "État du poêle, en texte ou en code Micronova (0 éteint, 1–3 allumage, 4 travail, 5 nettoyage brasero, 6 nettoyage final, 7 veille).",
+              "setpoint": "Consigne du thermostat interne du poêle (EEPROM).",
+              "power_level": "Puissance du poêle de 1 à 5 (EEPROM).",
+              "presence": "Personnes à la maison (zone.home) ou une personne / un groupe, pour l'absence automatique.",
+              "term_switch": "Facultatif : contact relié à l'entrée TERM du poêle (J4 de NovaLink). Allumé = fermé = travail, éteint = modulation. Confort et Boost régulent alors sur la sonde d'ambiance, sans écrire leur cible dans le poêle.",
+              "outdoor_temperature_sensor": "Facultatif : apprend comment la maison perd sa chaleur, pour choisir la puissance et prévoir le préchauffage.",
+              "smoke_temperature_sensor": "Facultatif : repère un feu plus faible que d'habitude (plus de granulés, brasero sale) : alerte, pas de hausse de puissance, rien d'appris entre-temps.",
+              "heartbeat": "Facultatif : nombre publié par la protection de la carte (novalink-safety.yaml). Écrit chaque minute, dans sa mémoire vive : sans lui, la carte baisse la consigne du poêle à sa consigne de secours et laisse le poêle réguler.",
+              "pellet_level_sensor": "Facultatif : distance du couvercle du réservoir aux granulés (m, cm ou mm). Donne le niveau en %, calibré avec les boutons Réservoir plein / Réservoir vide, et apprend la consommation de chaque puissance."
+            },
+            "description": "Changer une entité recharge NovaLink."
+          },
+          "targets": {
+            "name": "Cibles",
+            "data": {
+              "comfort_target": "Confort",
+              "eco_target": "Éco",
+              "day_target": "Auto – jour",
+              "night_target": "Auto – nuit",
+              "away_target": "Absence",
+              "boost_target": "Boost"
+            },
+            "data_description": {
+              "comfort_target": "Le poêle reste allumé et régule seul (degrés entiers).",
+              "eco_target": "Cible du mode Éco.",
+              "day_target": "Cible du mode Auto le jour.",
+              "night_target": "Cible du mode Auto la nuit.",
+              "away_target": "Cible basse quand personne n'est là.",
+              "boost_target": "Cible de confort temporaire (degrés entiers)."
+            },
+            "description": "Température cible de chaque mode."
+          },
+          "regulation": {
+            "name": "Régulation",
+            "data": {
+              "auto_delta_below": "Auto – écart en dessous",
+              "auto_delta_above": "Auto – écart au-dessus",
+              "eco_delta_below": "Éco – écart en dessous",
+              "eco_delta_above": "Éco – écart au-dessus",
+              "away_delta_below": "Absence – écart en dessous",
+              "away_delta_above": "Absence – écart au-dessus",
+              "probe_margin": "Marge de la sonde du poêle",
+              "min_burn_time": "Durée minimale de chauffe",
+              "min_off_time": "Repos minimum"
+            },
+            "data_description": {
+              "auto_delta_below": "Allumage à cible − cet écart.",
+              "auto_delta_above": "Arrêt à cible + cet écart. Plus la plage est large, moins il y a d'allumages.",
+              "probe_margin": "Avec une sonde de pièce séparée : de combien la sonde du poêle monte au-dessus. La consigne du poêle reste d'autant plus haute, pour qu'il ne module pas tout seul.",
+              "min_burn_time": "Pas d'arrêt sur le seuil avant cette durée, pour éviter les cycles courts (sauf si la pièce le dépasse de 1 °C).",
+              "min_off_time": "Pas de nouvel allumage avant ce délai après un arrêt (ménage la bougie)."
+            }
+          },
+          "safety": {
+            "name": "Sécurité",
+            "data": {
+              "max_temperature": "Température maximale",
+              "silent_sensor": "Sonde de pièce muette",
+              "frozen_sensor": "Alerte sonde figée",
+              "max_failed_ignitions": "Échecs d'allumage permis"
+            },
+            "data_description": {
+              "max_temperature": "Sécurité dans tous les modes, Manuel compris : le poêle est arrêté, et le reste jusqu'à 1 °C en dessous.",
+              "silent_sensor": "Après cette durée sans aucune mesure, NovaLink régule sur la sonde du poêle (0 = jamais ; seulement avec une sonde de pièce séparée).",
+              "frozen_sensor": "Alerte si la température ambiante ne change pas du tout pendant cette durée alors que le poêle travaille (0 = jamais).",
+              "max_failed_ignitions": "Après ce nombre d'échecs de suite, NovaLink n'essaie plus (les granulés s'accumuleraient dans le brasero) jusqu'à ce que tu choisisses un mode."
+            }
+          },
+          "term": {
+            "name": "Contact TERM",
+            "data": {
+              "term_delta": "Plage du Confort",
+              "term_setpoint": "Consigne du poêle avec TERM"
+            },
+            "data_description": {
+              "term_delta": "Confort / Boost : modulation à la cible, retour en travail à cet écart en dessous.",
+              "term_setpoint": "Le poêle chauffe si sa sonde OU le contact le demande : garder une valeur basse. Sa propre sonde sert de secours si Home Assistant s'arrête."
+            },
+            "description": "Utilisé seulement si une demande de chauffe est renseignée."
+          },
+          "schedule": {
+            "name": "Jour et nuit",
+            "data": {
+              "day_start": "Début du jour",
+              "night_start": "Début de la nuit",
+              "preheat": "Préchauffage",
+              "preheat_max": "Préchauffage maximum",
+              "preheat_strategy": "Stratégie de préchauffage"
+            },
+            "data_description": {
+              "day_start": "Termine aussi la nuit silencieuse.",
+              "night_start": "Commence aussi la nuit silencieuse.",
+              "preheat": "Démarre assez tôt pour atteindre la cible du jour à l'heure du jour, d'après ce qui a été appris du poêle et de la maison.",
+              "preheat_max": "Le préchauffage ne commence jamais plus tôt que ce délai avant le début du jour.",
+              "preheat_strategy": "Puissance de départ du préchauffage, donc son heure : lent = la plus petite, moyen = un cran de plus, rapide = deux crans de plus. Après chaque délai entre deux changements, un cran de plus si la pièce est en retard, deux au maximum. Cible atteinte avant l'heure : retour à la puissance préférée. Remplace la nuit silencieuse."
+            },
+            "description": "Périodes du mode Auto et de la nuit silencieuse."
+          },
+          "power": {
+            "name": "Puissance adaptative",
+            "data": {
+              "adaptive_power": "Puissance adaptative",
+              "preferred_power": "Puissance préférée",
+              "max_power": "Puissance maximale",
+              "power_step": "Délai entre deux changements",
+              "reach_time": "Durée de chauffe visée"
+            },
+            "data_description": {
+              "adaptive_power": "Démarre avec la plus petite puissance qui suffit pour être à l'heure, et la change si la pièce est en retard ou très en avance.",
+              "preferred_power": "Puissance de départ d'une chauffe, tant que NovaLink ne sait pas laquelle suffit.",
+              "max_power": "La puissance adaptative ne monte jamais au-delà.",
+              "power_step": "Fenêtre de mesure et délai minimum entre deux changements de puissance (chaque changement écrit dans l'EEPROM).",
+              "reach_time": "La puissance est choisie pour atteindre le seuil d'arrêt (ou la cible, dans les modes régulés par le poêle) dans ce délai."
+            }
+          },
+          "quiet_night": {
+            "name": "Nuit silencieuse",
+            "data": {
+              "quiet_night": "Nuit silencieuse",
+              "quiet_night_power": "Puissance maximale la nuit"
+            },
+            "data_description": {
+              "quiet_night": "Plafonne la puissance la nuit.",
+              "quiet_night_power": "Niveau de puissance de 1 à 5."
+            }
+          },
+          "boost_away": {
+            "name": "Boost et absence",
+            "data": {
+              "boost_duration": "Durée du boost",
+              "auto_away": "Absence automatique",
+              "auto_away_delay": "Délai d'absence"
+            },
+            "data_description": {
+              "boost_duration": "Retour au mode précédent après ce délai.",
+              "auto_away": "Passe en Absence quand la maison est vide, revient au mode précédent au retour.",
+              "auto_away_delay": "Durée pendant laquelle la maison doit rester vide."
+            }
+          },
+          "windows": {
+            "name": "Fenêtres ouvertes",
+            "data": {
+              "windows": "Fenêtres et portes",
+              "window_delay": "Délai d'ouverture"
+            },
+            "data_description": {
+              "windows": "Capteurs d'ouverture qui mettent le poêle en pause.",
+              "window_delay": "La fenêtre doit rester ouverte aussi longtemps avant la pause."
+            }
+          },
+          "pellets": {
+            "name": "Granulés",
+            "data": {
+              "hopper_capacity": "Capacité du réservoir",
+              "low_level": "Alerte niveau bas",
+              "night_pellet_alert": "Alerte de nuit"
+            },
+            "data_description": {
+              "hopper_capacity": "Granulés dans le réservoir plein : convertit le niveau en kg.",
+              "low_level": "Alerte quand le réservoir descend à ce niveau.",
+              "night_pellet_alert": "Auto : au début de la nuit, alerte si le réservoir ne tiendra pas jusqu'à la fin de la préchauffe du matin (consommation de la nuit précédente, au moins la plus longue préchauffe, + 20 %)."
+            },
+            "description": "Avec une sonde de niveau : stock en kg et alertes."
+          },
+          "maintenance": {
+            "name": "Entretien",
+            "data": {
+              "cleaning_interval": "Nettoyage toutes les",
+              "service_interval": "Révision toutes les"
+            },
+            "data_description": {
+              "cleaning_interval": "Heures de combustion entre deux nettoyages (cendres, brasero).",
+              "service_interval": "Heures de combustion entre deux révisions (ramonage, entretien)."
+            },
+            "description": "Rappels d'après les heures de combustion."
+          },
+          "notifications": {
+            "name": "Alertes",
+            "data": {
+              "notify_entities": "Notifications"
+            },
+            "data_description": {
+              "notify_entities": "Les alertes sont envoyées à ces entités notify : alarme, échec d'allumage, connexion perdue, niveau de granulés bas, entretien, budget EEPROM."
+            }
+          },
+          "eeprom": {
+            "name": "EEPROM du poêle",
+            "data": {
+              "max_eeprom_writes": "Écritures EEPROM par jour"
+            },
+            "data_description": {
+              "max_eeprom_writes": "Consigne et puissance sont stockées dans l'EEPROM du poêle : NovaLink n'écrit plus au-delà de ce budget quotidien."
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "target_while_off": {
+      "message": "NovaLink est à l'arrêt : choisis d'abord un mode."
+    },
+    "no_pellet_level": {
+      "message": "Pas de mesure du capteur de niveau de granulés."
+    },
+    "pellet_level_span": {
+      "message": "Plein et vide doivent être à au moins 5 cm l'un de l'autre."
+    }
+  },
+  "entity": {
+    "climate": {
+      "stove": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Confort",
+              "eco": "Éco",
+              "auto": "Auto",
+              "away": "Absence",
+              "boost": "Boost",
+              "manual": "Manuel"
+            }
+          },
+          "fan_mode": {
+            "name": "Puissance",
+            "state": {
+              "1": "Puissance 1",
+              "2": "Puissance 2",
+              "3": "Puissance 3",
+              "4": "Puissance 4",
+              "5": "Puissance 5"
+            }
+          },
+          "status": {
+            "name": "Statut",
+            "state": {
+              "off": "Arrêt",
+              "comfort": "Confort",
+              "boost": "Boost",
+              "eco": "Éco",
+              "auto_day": "Auto – jour",
+              "auto_night": "Auto – nuit",
+              "preheat": "Préchauffage",
+              "away": "Absence",
+              "manual": "Manuel",
+              "window": "Fenêtre ouverte",
+              "too_hot": "Température maximale",
+              "unknown": "Inconnu"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "active_target": {
+        "name": "Cible"
+      },
+      "ignitions_today": {
+        "name": "Allumages aujourd'hui"
+      },
+      "heating_rate": {
+        "name": "Vitesse de chauffe"
+      },
+      "eeprom_writes_today": {
+        "name": "Mémoire du poêle : écritures aujourd'hui"
+      },
+      "pellets_today": {
+        "name": "Granulés : brûlés aujourd'hui"
+      },
+      "hours_since_cleaning": {
+        "name": "Entretien : depuis le nettoyage"
+      },
+      "hours_since_service": {
+        "name": "Entretien : depuis la révision"
+      },
+      "pellet_level": {
+        "name": "Granulés : niveau"
+      }
+    },
+    "button": {
+      "stop_cycle": {
+        "name": "Arrêter ce cycle"
+      },
+      "cleaning_done": {
+        "name": "Entretien : nettoyage fait"
+      },
+      "service_done": {
+        "name": "Entretien : révision faite"
+      },
+      "hopper_full": {
+        "name": "Granulés : réservoir plein"
+      },
+      "hopper_empty": {
+        "name": "Granulés : réservoir vide"
+      }
+    }
+  }
+}

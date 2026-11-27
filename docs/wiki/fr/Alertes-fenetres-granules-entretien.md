@@ -1,0 +1,105 @@
+# Alertes, fenêtres, granulés, entretien
+
+## Alertes
+
+Choisir une ou plusieurs entités `notify` dans *Configurer → Alertes* (par exemple l'application mobile). Les
+messages sont en français ou en anglais, selon la langue de Home Assistant. Chaque alerte n'est envoyée qu'une fois, jusqu'à ce que la
+situation revienne à la normale. *Injoignable*, *État inconnu* et *Pas de température* ne sont envoyées que si le
+thermostat est en marche.
+
+| Alerte | Quand |
+|---|---|
+| Alarme du poêle | Code d'état 8, 9 ou 10 |
+| Échec d'allumage | L'allumage n'arrive jamais en travail |
+| Essais arrêtés | Trop d'échecs de suite : NovaLink n'essaie plus |
+| Poêle injoignable | Pas d'état du poêle depuis 15 min (puis « de retour ») |
+| État inconnu | État que NovaLink ne connaît pas, depuis 15 min |
+| Pas de température | Aucune température depuis 15 min pendant que le poêle chauffe |
+| Sonde de pièce perdue | Régulation sur la sonde du poêle depuis 15 min |
+| Feu faible | Fumées nettement plus froides que d'habitude pendant 20 min |
+| Température maximale | Le poêle a été arrêté pour sécurité |
+| Sonde figée | La température ne bouge pas alors que le poêle travaille (Éco, Auto, Absence) |
+| Niveau de granulés bas | Le réservoir descend à 20 % (réglable) ; le message donne le niveau et les kg restants |
+| Pas assez de granulés pour la nuit | En Auto, au début de la nuit (facultatif, voir [Granulés](#granulés)) |
+| Nettoyage / révision | Les heures de combustion sont atteintes |
+| Budget EEPROM | Le budget quotidien d'écritures est atteint |
+
+## Fenêtres ouvertes
+
+Choisir les capteurs d'ouverture dans *Configurer → Fenêtres ouvertes*. Une fenêtre ouverte depuis le *délai
+d'ouverture* (2 min) met le poêle en pause :
+
+- pas d'allumage ;
+- arrêt dès que le poêle est dans un état stable ;
+- reprise à la fermeture.
+
+Le statut du thermostat passe à *Fenêtre ouverte*.
+
+## Granulés
+
+Le suivi des granulés passe par un **capteur de niveau**, facultatif : un capteur qui mesure la distance entre le
+couvercle du réservoir et les granulés (en m, cm ou mm). On le choisit dans le réglage *Niveau de granulés*.
+NovaLink ajoute alors le capteur *Granulés : niveau* (en %) et les boutons *réservoir plein* / *réservoir vide*.
+
+Le stock en kg est calculé à partir du niveau : niveau × *capacité du réservoir* (réglage, 15 kg par défaut).
+
+Sans capteur de niveau, il n'y a ni stock ni alertes sur les granulés. Seule la quantité brûlée est estimée.
+
+Quand le couvercle est ouvert, le capteur voit plus loin : le niveau affiché est faux pendant ce temps.
+
+**Calibrer**
+
+- Appuyer sur les boutons de calibration avec le **couvercle fermé**.
+- Avant calibration : 8 cm = 100 % et 68 cm = 0 % (23 cm donnent environ 75 %). Ce sont des valeurs de départ,
+  pas des mesures de ton réservoir.
+- Réservoir plein : appuyer sur *Granulés : réservoir plein*. La distance du moment devient 100 %.
+- Réservoir vide : appuyer sur *Granulés : réservoir vide*. La distance du moment devient 0 %.
+- Le bouton est refusé si le capteur ne donne pas de mesure, ou si plein et vide sont à moins de 5 cm l'un de
+  l'autre.
+- Changer la calibration ne change que le niveau affiché. Les mesures déjà apprises restent.
+
+**Consommation apprise**
+
+- NovaLink mesure la baisse du niveau pendant un feu stable : 45 min à 2 h à la même puissance, poêle en travail,
+  sans modulation par le contact TERM. Le niveau est lu chaque minute, même s'il ne change pas ; il faut au moins
+  20 lectures. Un feu plus long donne plusieurs mesures.
+- Les lectures à plus de 2 cm des lectures voisines sont écartées (couvercle ouvert quelques minutes). La baisse
+  est la médiane des pentes entre les lectures.
+- Si des granulés sont ajoutés pendant la mesure, ou si le couvercle reste ouvert longtemps, elle est refusée.
+- Pour chaque puissance, la valeur retenue est la médiane des 12 dernières mesures.
+
+Les résultats sont dans les [attributs du capteur de niveau](Entites-et-attributs). Ils sont donnés en % par heure
+et en kg par heure (d'après la capacité du réservoir).
+
+### Granulés brûlés
+
+*Granulés : brûlés aujourd'hui* compte les granulés pendant que le poêle est en travail (ou nettoie le brasero).
+Quand le contact TERM le fait moduler, il compte comme en puissance 1.
+
+La consommation utilisée pour la puissance du moment est :
+
+1. celle apprise pour cette puissance ;
+2. sinon, une estimation à partir de la puissance mesurée la plus proche ;
+3. sans aucune mesure, ou sans capteur de niveau : 0,6 / 0,9 / 1,2 / 1,5 / 1,8 kg/h pour les puissances 1 à 5.
+
+### Alertes sur les granulés
+
+Les deux demandent un capteur de niveau.
+
+- **Niveau bas** : quand le réservoir descend à 20 % (réglable). Elle peut revenir après que le niveau est remonté
+  de plus de 5 points au-dessus du seuil.
+- **Pas assez de granulés pour la nuit** (désactivée par défaut, réglage *Alerte de nuit*) : en Auto, au début de
+  la nuit (ou au passage en Auto pendant la nuit), si le stock est inférieur au besoin jusqu'à la fin de la
+  préchauffe du matin.
+  - Besoin = la plus grande des deux valeurs suivantes, + 20 % : ce qu'a brûlé la dernière nuit entière, ou la
+    préchauffe la plus longue (*préchauffage maximum*) à sa puissance de départ. Préchauffage désactivé : seule
+    la dernière nuit compte.
+  - Une nuit compte comme entière si NovaLink l'a suivie en Auto depuis le début de la nuit jusqu'au matin.
+
+## Entretien
+
+Les heures de combustion sont comptées pendant le feu (états 3, 4, 5).
+
+- *Entretien : depuis le nettoyage* / *depuis la révision* : heures depuis le dernier.
+- Alerte quand l'intervalle est atteint (30 h et 1500 h par défaut).
+- Les boutons *Entretien : nettoyage fait* / *révision faite* remettent le compteur à zéro.

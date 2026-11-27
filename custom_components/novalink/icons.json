@@ -1,0 +1,71 @@
+{
+  "entity": {
+    "climate": {
+      "stove": {
+        "state_attributes": {
+          "preset_mode": {
+            "default": "mdi:fireplace",
+            "state": {
+              "auto": "mdi:thermostat-auto",
+              "comfort": "mdi:sofa",
+              "eco": "mdi:leaf",
+              "away": "mdi:home-export-outline",
+              "boost": "mdi:rocket-launch",
+              "manual": "mdi:hand-back-right"
+            }
+          },
+          "fan_mode": {
+            "default": "mdi:fire",
+            "state": {
+              "1": "mdi:numeric-1-circle",
+              "2": "mdi:numeric-2-circle",
+              "3": "mdi:numeric-3-circle",
+              "4": "mdi:numeric-4-circle",
+              "5": "mdi:numeric-5-circle"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "ignitions_today": {
+        "default": "mdi:fire-circle"
+      },
+      "heating_rate": {
+        "default": "mdi:speedometer"
+      },
+      "eeprom_writes_today": {
+        "default": "mdi:chip"
+      },
+      "pellets_today": {
+        "default": "mdi:grain"
+      },
+      "hours_since_cleaning": {
+        "default": "mdi:broom"
+      },
+      "hours_since_service": {
+        "default": "mdi:wrench-clock"
+      },
+      "pellet_level": {
+        "default": "mdi:storage-tank-outline"
+      }
+    },
+    "button": {
+      "stop_cycle": {
+        "default": "mdi:stop-circle-outline"
+      },
+      "cleaning_done": {
+        "default": "mdi:broom"
+      },
+      "service_done": {
+        "default": "mdi:wrench-check"
+      },
+      "hopper_full": {
+        "default": "mdi:storage-tank"
+      },
+      "hopper_empty": {
+        "default": "mdi:storage-tank-outline"
+      }
+    }
+  }
+}

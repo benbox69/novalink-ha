@@ -1,0 +1,417 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NovaLink",
+        "description": "The four entities NovaLink needs to drive the stove, found automatically when a NovaLink board is present.",
+        "data": {
+          "name": "Stove name",
+          "power_switch": "On/off switch",
+          "temperature_sensor": "Room temperature sensor",
+          "state_sensor": "Stove state",
+          "setpoint": "Stove setpoint"
+        },
+        "data_description": {
+          "name": "Name of the device and of its entities.",
+          "power_switch": "Starts and stops the stove.",
+          "temperature_sensor": "Temperature the presets regulate on (stove probe or a room thermometer).",
+          "state_sensor": "State of the stove, as text or as a Micronova code (0 off, 1–3 ignition, 4 work, 5 brazier cleaning, 6 final cleaning, 7 standby).",
+          "setpoint": "Internal thermostat setpoint of the stove (EEPROM)."
+        }
+      },
+      "start": {
+        "title": "NovaLink",
+        "description": "NovaLink starts in this mode at once: it may light or stop the stove. Power level, TERM contact, presence, alerts and all other settings are in Configure.",
+        "data": {
+          "initial_preset": "First mode",
+          "comfort_target": "Comfort",
+          "eco_target": "Eco",
+          "day_target": "Auto – day",
+          "night_target": "Auto – night",
+          "day_start": "Day starts at",
+          "night_start": "Night starts at"
+        },
+        "data_description": {
+          "initial_preset": "Applied as soon as you submit.",
+          "comfort_target": "The stove stays on and regulates itself (whole degrees).",
+          "eco_target": "Target of the Eco preset.",
+          "day_target": "Target of the Auto preset during the day.",
+          "night_target": "Target of the Auto preset during the night.",
+          "day_start": "Also ends the quiet night.",
+          "night_start": "Also starts the quiet night."
+        }
+      },
+      "reconfigure": {
+        "title": "NovaLink",
+        "description": "The four entities NovaLink needs to drive the stove, found automatically when a NovaLink board is present.",
+        "data": {
+          "power_switch": "On/off switch",
+          "temperature_sensor": "Room temperature sensor",
+          "state_sensor": "Stove state",
+          "setpoint": "Stove setpoint"
+        },
+        "data_description": {
+          "power_switch": "Starts and stops the stove.",
+          "temperature_sensor": "Temperature the presets regulate on (stove probe or a room thermometer).",
+          "state_sensor": "State of the stove, as text or as a Micronova code (0 off, 1–3 ignition, 4 work, 5 brazier cleaning, 6 final cleaning, 7 standby).",
+          "setpoint": "Internal thermostat setpoint of the stove (EEPROM)."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "This entity does not exist.",
+      "not_a_number": "This entity does not give a number.",
+      "already_used": "Another stove already uses this entity.",
+      "not_a_stove_state": "This entity does not give a known stove state."
+    },
+    "abort": {
+      "reconfigure_successful": "NovaLink entities updated."
+    }
+  },
+  "selector": {
+    "preheat_strategy": {
+      "options": {
+        "slow": "Slow",
+        "medium": "Medium",
+        "fast": "Fast"
+      }
+    },
+    "initial_preset": {
+      "options": {
+        "auto": "Auto",
+        "eco": "Eco",
+        "comfort": "Comfort",
+        "off": "Off"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "entity_not_found": "This entity does not exist.",
+      "not_a_number": "This entity does not give a number.",
+      "already_used": "Another stove already uses this entity.",
+      "not_a_stove_state": "This entity does not give a known stove state."
+    },
+    "step": {
+      "init": {
+        "title": "NovaLink",
+        "description": "Entities and settings. A target changed from the thermostat is temporary: the targets below come back when the preset changes or the stove goes out.",
+        "sections": {
+          "entities": {
+            "name": "Stove entities",
+            "data": {
+              "power_switch": "On/off switch",
+              "temperature_sensor": "Room temperature sensor",
+              "fallback_temperature_sensor": "Stove probe",
+              "state_sensor": "Stove state",
+              "setpoint": "Stove setpoint",
+              "power_level": "Power level",
+              "presence": "Presence",
+              "term_switch": "Thermostat demand (TERM)",
+              "outdoor_temperature_sensor": "Outdoor temperature",
+              "smoke_temperature_sensor": "Smoke temperature",
+              "heartbeat": "NovaLink heartbeat",
+              "pellet_level_sensor": "Pellet level"
+            },
+            "data_description": {
+              "power_switch": "Starts and stops the stove.",
+              "temperature_sensor": "Temperature the presets regulate on (stove probe or a room thermometer).",
+              "fallback_temperature_sensor": "Optional, when the sensor above is elsewhere in the room: used as a backup, for the maximum temperature and the stove setpoint.",
+              "state_sensor": "State of the stove, as text or as a Micronova code (0 off, 1–3 ignition, 4 work, 5 brazier cleaning, 6 final cleaning, 7 standby).",
+              "setpoint": "Internal thermostat setpoint of the stove (EEPROM).",
+              "power_level": "Stove power level 1–5 (EEPROM).",
+              "presence": "People home (zone.home) or a person / group, for automatic away.",
+              "term_switch": "Optional: contact wired to the stove TERM input (NovaLink J4). On = closed = work, off = modulation. Comfort and Boost then regulate on the room sensor without writing their target into the stove.",
+              "outdoor_temperature_sensor": "Optional: learns how the house loses heat, to choose the power and plan the pre-heat.",
+              "smoke_temperature_sensor": "Optional: notices a fire weaker than usual (pellets running out, dirty brazier): alert, no power increase, nothing learnt meanwhile.",
+              "heartbeat": "Optional: number published by the protection of the board (novalink-safety.yaml). Written every minute, in its RAM: without it, the board lowers the stove setpoint to its fallback setpoint and lets the stove regulate.",
+              "pellet_level_sensor": "Optional: distance from the hopper lid to the pellets (m, cm or mm). Gives the level in %, calibrated with the Hopper full / Hopper empty buttons, and learns the pellets burnt at each power level."
+            },
+            "description": "Changing an entity reloads NovaLink."
+          },
+          "targets": {
+            "name": "Targets",
+            "data": {
+              "comfort_target": "Comfort",
+              "eco_target": "Eco",
+              "day_target": "Auto – day",
+              "night_target": "Auto – night",
+              "away_target": "Away",
+              "boost_target": "Boost"
+            },
+            "data_description": {
+              "comfort_target": "The stove stays on and regulates itself (whole degrees).",
+              "eco_target": "Target of the Eco preset.",
+              "day_target": "Target of the Auto preset during the day.",
+              "night_target": "Target of the Auto preset during the night.",
+              "away_target": "Low target used when nobody is home.",
+              "boost_target": "Temporary comfort target (whole degrees)."
+            },
+            "description": "Target temperature of each preset."
+          },
+          "regulation": {
+            "name": "Regulation",
+            "data": {
+              "auto_delta_below": "Auto – delta below",
+              "auto_delta_above": "Auto – delta above",
+              "eco_delta_below": "Eco – delta below",
+              "eco_delta_above": "Eco – delta above",
+              "away_delta_below": "Away – delta below",
+              "away_delta_above": "Away – delta above",
+              "probe_margin": "Stove probe margin",
+              "min_burn_time": "Minimum burn time",
+              "min_off_time": "Minimum off time"
+            },
+            "data_description": {
+              "auto_delta_below": "Ignition at target − this delta.",
+              "auto_delta_above": "Stop at target + this delta. The wider the band, the fewer ignitions.",
+              "probe_margin": "With a separate room sensor: how much hotter the stove probe gets. The stove setpoint stays that far above, so that the stove does not modulate on its own.",
+              "min_burn_time": "No stop on the threshold before this time, to avoid short cycles (unless the room is 1 °C over it).",
+              "min_off_time": "No new ignition before this delay after a stop (saves the igniter)."
+            }
+          },
+          "safety": {
+            "name": "Safety",
+            "data": {
+              "max_temperature": "Maximum temperature",
+              "silent_sensor": "Silent room sensor",
+              "frozen_sensor": "Frozen sensor alert",
+              "max_failed_ignitions": "Failed ignitions allowed"
+            },
+            "data_description": {
+              "max_temperature": "Safety in every preset, Manual included: the stove is stopped, and stays off until 1 °C below.",
+              "silent_sensor": "After this time without any report, NovaLink regulates on the stove probe (0 = never; only with a separate room sensor).",
+              "frozen_sensor": "Alert when the room temperature does not change at all for this long while the stove works (0 = never).",
+              "max_failed_ignitions": "After this many in a row NovaLink stops trying (pellets would pile up in the brazier) until you choose a preset."
+            }
+          },
+          "term": {
+            "name": "TERM contact",
+            "data": {
+              "term_delta": "Comfort band",
+              "term_setpoint": "Stove setpoint with TERM"
+            },
+            "data_description": {
+              "term_delta": "Comfort / Boost: modulation at the target, back to work this far below.",
+              "term_setpoint": "The stove heats when its probe OR the contact asks for it: keep this low. Its own probe is the backup if Home Assistant stops."
+            },
+            "description": "Only used when a thermostat demand entity is set."
+          },
+          "schedule": {
+            "name": "Day and night",
+            "data": {
+              "day_start": "Day starts at",
+              "night_start": "Night starts at",
+              "preheat": "Pre-heat",
+              "preheat_max": "Maximum pre-heat",
+              "preheat_strategy": "Pre-heat strategy"
+            },
+            "data_description": {
+              "day_start": "Also ends the quiet night.",
+              "night_start": "Also starts the quiet night.",
+              "preheat": "Starts early enough to reach the day target when day starts, using what was learnt of the stove and the house.",
+              "preheat_max": "Pre-heat never starts earlier than this before day start.",
+              "preheat_strategy": "Power the pre-heat starts with, hence how early: slow = the lowest power, medium = one more, fast = two more. After each delay between two changes, one level up if the room is late, two at most. Target reached before the day: back to the preferred power. Replaces the quiet night."
+            },
+            "description": "Periods of the Auto preset and of the quiet night."
+          },
+          "power": {
+            "name": "Adaptive power",
+            "data": {
+              "adaptive_power": "Adaptive power",
+              "preferred_power": "Preferred power",
+              "max_power": "Maximum power",
+              "power_step": "Delay between two changes",
+              "reach_time": "Time to warm up"
+            },
+            "data_description": {
+              "adaptive_power": "Starts with the lowest power known to be in time, and changes it when the room is late or far ahead.",
+              "preferred_power": "Power a heating starts with, until NovaLink knows which one is enough.",
+              "max_power": "Adaptive power never goes higher.",
+              "power_step": "Measuring window and minimum time between two power changes (each change is an EEPROM write).",
+              "reach_time": "The power is chosen to reach the stop threshold (or the target, in the presets regulated by the stove) within this time."
+            }
+          },
+          "quiet_night": {
+            "name": "Quiet night",
+            "data": {
+              "quiet_night": "Quiet night",
+              "quiet_night_power": "Maximum power at night"
+            },
+            "data_description": {
+              "quiet_night": "Caps the power during the night.",
+              "quiet_night_power": "Power level 1 to 5."
+            }
+          },
+          "boost_away": {
+            "name": "Boost and away",
+            "data": {
+              "boost_duration": "Boost duration",
+              "auto_away": "Automatic away",
+              "auto_away_delay": "Away delay"
+            },
+            "data_description": {
+              "boost_duration": "Back to the previous preset after this delay.",
+              "auto_away": "Switches to Away when nobody is home, back to the previous preset on return.",
+              "auto_away_delay": "The house must stay empty this long."
+            }
+          },
+          "windows": {
+            "name": "Open windows",
+            "data": {
+              "windows": "Windows and doors",
+              "window_delay": "Opening delay"
+            },
+            "data_description": {
+              "windows": "Opening sensors that pause the stove.",
+              "window_delay": "The window must stay open this long before the pause."
+            }
+          },
+          "pellets": {
+            "name": "Pellets",
+            "data": {
+              "hopper_capacity": "Hopper capacity",
+              "low_level": "Low level alert",
+              "night_pellet_alert": "Night alert"
+            },
+            "data_description": {
+              "hopper_capacity": "Pellets in the full hopper: turns the level into kg.",
+              "low_level": "Alert when the hopper reaches this level.",
+              "night_pellet_alert": "Auto: at night start, alert when the hopper will not last until the end of the morning pre-heat (last night's consumption, at least the longest pre-heat, + 20 %)."
+            },
+            "description": "With a pellet level sensor: stock in kg and alerts."
+          },
+          "maintenance": {
+            "name": "Maintenance",
+            "data": {
+              "cleaning_interval": "Cleaning every",
+              "service_interval": "Service every"
+            },
+            "data_description": {
+              "cleaning_interval": "Burning hours between two cleanings (ash, brazier).",
+              "service_interval": "Burning hours between two services (chimney sweep, service)."
+            },
+            "description": "Reminders based on the burning hours."
+          },
+          "notifications": {
+            "name": "Alerts",
+            "data": {
+              "notify_entities": "Notifications"
+            },
+            "data_description": {
+              "notify_entities": "Alerts are sent to these notify entities: alarm, failed ignition, lost connection, low pellet level, maintenance, EEPROM budget."
+            }
+          },
+          "eeprom": {
+            "name": "Stove EEPROM",
+            "data": {
+              "max_eeprom_writes": "EEPROM writes per day"
+            },
+            "data_description": {
+              "max_eeprom_writes": "Setpoint and power changes are stored in the stove EEPROM: NovaLink stops writing beyond this daily budget."
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "target_while_off": {
+      "message": "NovaLink is off: choose a preset first."
+    },
+    "no_pellet_level": {
+      "message": "No reading of the pellet level sensor."
+    },
+    "pellet_level_span": {
+      "message": "Full and empty must be at least 5 cm apart."
+    }
+  },
+  "entity": {
+    "climate": {
+      "stove": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Comfort",
+              "eco": "Eco",
+              "auto": "Auto",
+              "away": "Away",
+              "boost": "Boost",
+              "manual": "Manual"
+            }
+          },
+          "fan_mode": {
+            "name": "Power",
+            "state": {
+              "1": "Power 1",
+              "2": "Power 2",
+              "3": "Power 3",
+              "4": "Power 4",
+              "5": "Power 5"
+            }
+          },
+          "status": {
+            "name": "Status",
+            "state": {
+              "off": "Off",
+              "comfort": "Comfort",
+              "boost": "Boost",
+              "eco": "Eco",
+              "auto_day": "Auto – day",
+              "auto_night": "Auto – night",
+              "preheat": "Pre-heating",
+              "away": "Away",
+              "manual": "Manual",
+              "window": "Window open",
+              "too_hot": "Safety limit",
+              "unknown": "Unknown"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "active_target": {
+        "name": "Target"
+      },
+      "ignitions_today": {
+        "name": "Ignitions today"
+      },
+      "heating_rate": {
+        "name": "Heating rate"
+      },
+      "eeprom_writes_today": {
+        "name": "Stove memory: writes today"
+      },
+      "pellets_today": {
+        "name": "Pellets burnt today"
+      },
+      "hours_since_cleaning": {
+        "name": "Maintenance: since cleaning"
+      },
+      "hours_since_service": {
+        "name": "Maintenance: since service"
+      },
+      "pellet_level": {
+        "name": "Pellets: level"
+      }
+    },
+    "button": {
+      "stop_cycle": {
+        "name": "Stop this heating"
+      },
+      "cleaning_done": {
+        "name": "Maintenance: cleaning done"
+      },
+      "service_done": {
+        "name": "Maintenance: service done"
+      },
+      "hopper_full": {
+        "name": "Pellets: hopper full"
+      },
+      "hopper_empty": {
+        "name": "Pellets: hopper empty"
+      }
+    }
+  }
+}
