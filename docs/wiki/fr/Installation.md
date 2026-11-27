@@ -22,7 +22,16 @@
 
 ## Installer
 
-**Avec HACS** :
+**Avec HACS, en un clic** (HACS doit être installé) :
+
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=benbox69&repository=novalink-ha&category=integration)
+
+Le bouton ouvre NovaLink dans HACS sur ton Home Assistant. Ajoute le dépôt, télécharge **NovaLink** et redémarre
+Home Assistant. Ajoute ensuite l'intégration :
+
+[![Ajouter l'intégration NovaLink](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=novalink)
+
+**Avec HACS, sans le bouton** :
 
 1. *HACS → ⋮ → Dépôts personnalisés* : ajouter `https://github.com/benbox69/novalink-ha`, de type *Intégration*.
 2. Installer **NovaLink**.

@@ -22,7 +22,16 @@
 
 ## Install
 
-**With HACS**:
+**With HACS, in one click** (HACS must be installed):
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=benbox69&repository=novalink-ha&category=integration)
+
+The button opens NovaLink in HACS on your Home Assistant. Add the repository, download **NovaLink** and restart Home
+Assistant. Then add the integration:
+
+[![Add the NovaLink integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=novalink)
+
+**With HACS, without the button**:
 
 1. *HACS → ⋮ → Custom repositories*: add `https://github.com/benbox69/novalink-ha` as an *Integration*.
 2. Install **NovaLink**.
