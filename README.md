@@ -27,15 +27,15 @@ the stove setpoint in Home Assistant. Developed on a Micronova X100 EVO board. S
 
 ## Installation
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=benbox69&repository=novalink-ha&category=integration)
+[![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=benbox69&repository=novalink-ha&category=integration)
 
-The button opens NovaLink in HACS on your Home Assistant (HACS must be installed): add the repository, download
-**NovaLink**, restart Home Assistant, then add the integration:
+The button opens NovaLink in the Marketplace of your Home Assistant (2026.11 or later; on older
+versions, use HACS with the same steps): add the repository, download **NovaLink**, restart Home Assistant, then add the integration:
 
 [![Add the NovaLink integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=novalink)
 
-Without the button, with HACS: *HACS → ⋮ → Custom repositories*, add `https://github.com/benbox69/novalink-ha` as an *Integration*,
-install **NovaLink**, then restart Home Assistant.
+Without the button: in the Marketplace (HACS before 2026.11), add the custom repository
+`https://github.com/benbox69/novalink-ha` as an *Integration*, download **NovaLink**, then restart Home Assistant.
 
 By hand: copy `custom_components/novalink/` into `/config/custom_components/`, then restart Home Assistant.
 

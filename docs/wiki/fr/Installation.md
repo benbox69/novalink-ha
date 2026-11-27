@@ -22,18 +22,18 @@
 
 ## Installer
 
-**Avec HACS, en un clic** (HACS doit être installé) :
+**Avec le Marketplace, en un clic** (Home Assistant 2026.11 ou plus récent ; avant, mêmes étapes avec HACS) :
 
-[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=benbox69&repository=novalink-ha&category=integration)
+[![Ouvrir dans le Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=benbox69&repository=novalink-ha&category=integration)
 
-Le bouton ouvre NovaLink dans HACS sur ton Home Assistant. Ajoute le dépôt, télécharge **NovaLink** et redémarre
+Le bouton ouvre NovaLink dans le Marketplace de ton Home Assistant. Ajoute le dépôt, télécharge **NovaLink** et redémarre
 Home Assistant. Ajoute ensuite l'intégration :
 
 [![Ajouter l'intégration NovaLink](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=novalink)
 
-**Avec HACS, sans le bouton** :
+**Avec le Marketplace, sans le bouton** (HACS avant 2026.11) :
 
-1. *HACS → ⋮ → Dépôts personnalisés* : ajouter `https://github.com/benbox69/novalink-ha`, de type *Intégration*.
+1. Ajouter le dépôt personnalisé `https://github.com/benbox69/novalink-ha`, de type *Intégration*.
 2. Installer **NovaLink**.
 3. Redémarrer Home Assistant.
 
@@ -70,7 +70,7 @@ Changer de thermomètre de pièce garde ce qui a été appris (voir [Sonde de pi
 
 1. *Paramètres → Appareils et services → NovaLink → ⋮ → Supprimer*. NovaLink arrête de piloter le poêle et oublie
    ce qu'il a appris.
-2. Retirer les fichiers : *HACS → NovaLink → Supprimer*, ou effacer le dossier `custom_components/novalink/`.
+2. Retirer les fichiers : *Marketplace → NovaLink → Supprimer*, ou effacer le dossier `custom_components/novalink/`.
 3. Redémarrer Home Assistant.
 
 En partant, NovaLink ne change rien : le poêle reste dans son état, avec la même consigne et la même puissance, et le

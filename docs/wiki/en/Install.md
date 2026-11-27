@@ -22,18 +22,18 @@
 
 ## Install
 
-**With HACS, in one click** (HACS must be installed):
+**With the Marketplace, in one click** (Home Assistant 2026.11 or later; before, same steps with HACS):
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=benbox69&repository=novalink-ha&category=integration)
+[![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=benbox69&repository=novalink-ha&category=integration)
 
-The button opens NovaLink in HACS on your Home Assistant. Add the repository, download **NovaLink** and restart Home
+The button opens NovaLink in the Marketplace of your Home Assistant. Add the repository, download **NovaLink** and restart Home
 Assistant. Then add the integration:
 
 [![Add the NovaLink integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=novalink)
 
-**With HACS, without the button**:
+**With the Marketplace, without the button** (HACS before 2026.11):
 
-1. *HACS → ⋮ → Custom repositories*: add `https://github.com/benbox69/novalink-ha` as an *Integration*.
+1. Add the custom repository `https://github.com/benbox69/novalink-ha` as an *Integration*.
 2. Install **NovaLink**.
 3. Restart Home Assistant.
 
@@ -69,7 +69,7 @@ Changing the room thermometer keeps what was learnt (see [Room sensor](Room-sens
 
 1. *Settings → Devices & services → NovaLink → ⋮ → Delete*. NovaLink stops driving the stove and forgets what it
    learnt.
-2. Remove the files: *HACS → NovaLink → Remove*, or delete the folder `custom_components/novalink/`.
+2. Remove the files: *Marketplace → NovaLink → Remove*, or delete the folder `custom_components/novalink/`.
 3. Restart Home Assistant.
 
 NovaLink changes nothing as it leaves: the stove stays in its state, with the same setpoint and power, and the TERM
