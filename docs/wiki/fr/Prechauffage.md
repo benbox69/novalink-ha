@@ -17,6 +17,17 @@ L'heure prévue change pendant la nuit : plus la pièce refroidit, plus elle ava
 `preheat_start`, avec la puissance (`preheat_power`) et la montée attendue (`preheat_rate`). Le calcul est écrit
 dans le journal au moment du départ.
 
+## Chauffe de nuit proche du préchauffage
+
+Après un arrêt, le poêle doit finir son nettoyage puis attendre le *repos minimum*. Il pourrait donc se rallumer
+trop tard. Depuis la version 2.16.0 : si le poêle est en travail ou en veille la nuit, et que le préchauffage prévu
+doit démarrer dans moins de *repos minimum + 30 min* (1 h avec les réglages par défaut), NovaLink **passe
+directement en préchauffage**. La cible devient tout de suite celle du jour, et le poêle ne s'arrête pas au seuil de
+nuit. Cet enchaînement peut commencer plus tôt que le *préchauffage maximum*.
+
+Exemple du 28 novembre, avant ce changement : arrêt à 5 h 03 sur le seuil de nuit, préchauffage prévu à 5 h 32. Le
+repos minimum n'a permis l'allumage qu'à 5 h 59 : cible du jour atteinte 6 min en retard, et un allumage de plus.
+
 ## Stratégie
 
 La stratégie fixe la puissance de départ, donc l'heure de départ :
@@ -60,14 +71,17 @@ mesures.
 Une pièce froide chauffe plus vite que pendant le travail régulier, d'où viennent les montées apprises. Depuis la
 version 2.15.0, NovaLink mesure donc aussi chaque préchauffage :
 
-- il compare la montée réelle à la montée attendue, depuis l'allumage (moins les 15 min d'allumage, quand elles sont
-  comptées) jusqu'à la cible, ou jusqu'au début du jour ;
+- il compare la montée réelle à la montée attendue, à la puissance de départ ;
+- la mesure part de l'allumage (moins les 15 min d'allumage, quand elles sont comptées). Si le poêle chauffe déjà,
+  elle part du début du préchauffage, sans retirer ces 15 min ;
+- elle s'arrête à la cible, au début du jour ou au **premier changement de puissance** (avant la version 2.16.0, un
+  changement de puissance annulait la mesure) ;
 - la médiane des 6 derniers rapports corrige la montée attendue des préchauffages suivants, donc leur heure de
   départ ;
 - chaque rapport est limité entre 0,5 et 2.
 
-Un préchauffage n'est pas mesuré si la puissance, le mode ou une fenêtre ont changé pendant ce temps (par exemple
-une puissance montée parce que la pièce était en retard), ni si la pièce a gagné moins de 1 °C.
+Un préchauffage n'est pas mesuré si le mode change, si NovaLink est mis à l'arrêt ou si une fenêtre s'ouvre pendant
+ce temps, ni si la pièce a gagné moins de 0,8 °C (ou si la mesure dure moins de 15 min).
 
 Le thermostat affiche la correction (`preheat_correction`, 1 sans mesure) et le nombre de préchauffages mesurés
 (`preheats_measured`). `preheat_rate` tient déjà compte de la correction.

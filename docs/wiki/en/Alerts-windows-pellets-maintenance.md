@@ -65,6 +65,9 @@ While the lid is open, the sensor sees farther: the level shown is wrong meanwhi
   median of the slopes between readings.
 - When pellets are added during the measure, or when the lid stays open for long, the measure is refused.
 - For each power, the value kept is the median of the last 12 measures.
+- Once a power has 2 measures, a new one 2.5 times or more away from their median (above or below) is left out; the
+  logbook says `left out (far from the usual)`. At start, NovaLink also removes the measures already kept that are
+  that far from the median (from 3 measures on).
 
 The results are in the [attributes of the level sensor](Entities-and-attributes). They are given in % per hour and in
 kg per hour (from the hopper capacity).

@@ -67,6 +67,9 @@ Quand le couvercle est ouvert, le capteur voit plus loin : le niveau affiché es
   est la médiane des pentes entre les lectures.
 - Si des granulés sont ajoutés pendant la mesure, ou si le couvercle reste ouvert longtemps, elle est refusée.
 - Pour chaque puissance, la valeur retenue est la médiane des 12 dernières mesures.
+- Dès qu'une puissance a 2 mesures, une nouvelle mesure à 2,5 fois leur médiane ou plus (au-dessus ou en dessous)
+  est écartée ; le journal indique `left out (far from the usual)`. Au démarrage, NovaLink retire aussi les mesures
+  déjà gardées qui sont aussi loin de la médiane (à partir de 3 mesures).
 
 Les résultats sont dans les [attributs du capteur de niveau](Entites-et-attributs). Ils sont donnés en % par heure
 et en kg par heure (d'après la capacité du réservoir).

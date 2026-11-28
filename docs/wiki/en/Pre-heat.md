@@ -17,6 +17,17 @@ The foreseen time moves during the night: the more the room cools down, the earl
 in `preheat_start`, with the power (`preheat_power`) and the expected rise (`preheat_rate`). The calculation is
 written in the logbook when the pre-heat starts.
 
+## Night heating close to the pre-heat
+
+After a stop, the stove has to finish its cleaning and then wait for the *minimum off time*. It could therefore light
+again too late. Since version 2.16.0: when the stove is in work or standby during the night, and the foreseen
+pre-heat is due in less than *minimum off time + 30 min* (1 h with the default settings), NovaLink **goes straight
+into the pre-heat**. The target becomes the day target at once, and the stove does not stop at the night threshold.
+This can start earlier than the *maximum pre-heat*.
+
+Example of November 28, before this change: stop at 05:03 on the night threshold, pre-heat due at 05:32. The minimum
+off time only let the stove light at 05:59: day target reached 6 min late, and one ignition more.
+
 ## Strategy
 
 The strategy sets the starting power, hence the starting time:
@@ -59,13 +70,16 @@ On the first mornings, the pre-heat may therefore start too early or too late. I
 A cold room warms up faster than during steady work, which is where the learnt rises come from. Since version 2.15.0,
 NovaLink therefore also measures each pre-heat:
 
-- it compares the real rise with the expected one, from the ignition (minus the 15 min of ignition, when they are
-  counted) to the target, or to the start of the day;
+- it compares the real rise with the expected one, at the starting power;
+- the measure starts at the ignition (minus the 15 min of ignition, when they are counted). When the stove already
+  burns, it starts when the pre-heat begins, without removing those 15 min;
+- it ends at the target, at the start of the day or at the **first power change** (before version 2.16.0, a power
+  change cancelled the measure);
 - the median of the last 6 ratios corrects the expected rise of the next pre-heats, hence their starting time;
 - each ratio is kept between 0.5 and 2.
 
-A pre-heat is not measured when the power, the preset or a window changed meanwhile (for example a power raised
-because the room was late), nor when the room gained less than 1 °C.
+A pre-heat is not measured when the preset changes, NovaLink is turned off or a window opens meanwhile, nor when the
+room gained less than 0.8 °C (or when the measure lasts less than 15 min).
 
 The thermostat shows the correction (`preheat_correction`, 1 without any measure) and the number of pre-heats
 measured (`preheats_measured`). `preheat_rate` already includes the correction.
