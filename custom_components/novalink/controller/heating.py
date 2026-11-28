@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from ..const import (
     AUTO,
     BRAZIER_CLEANING,
+    BURNING,
     CONF_FALLBACK_TEMPERATURE,
     CONF_POWER,
     CONF_SETPOINT,
@@ -21,6 +22,7 @@ from ..const import (
     FIRE_SETTLE,
     FRESH,
     HYSTERESIS_PRESETS,
+    IGNITION,
     KEPT_MEASURES,
     KEPT_REST,
     MAX_RATE,
@@ -230,27 +232,35 @@ class HeatingMixin:
         ratios = self.state["preheat_ratios"]
         return median(ratios) if ratios else 1.0
 
-    def _track_preheat(self, now: datetime, d: Decision, temperature: float | None) -> None:
-        """Measures each pre-heat: from its ignition to the target (or to the day start), at the
-        power it started with."""
+    def _track_preheat(self, now: datetime, d: Decision, temperature: float | None, code: int | None) -> None:
+        """Measures each pre-heat at the power it started with: from its ignition (or from its start
+        when the stove already burns) to the target, the day start or the first power change."""
         run = self.state["preheat_run"]
         if run is None:
             return
+        if self.preset != AUTO or not self.enabled or self._window_since is not None:
+            self.state["preheat_run"] = None
+            self._save()
+            self._log("Pre-heat not measured (preset or window changed)")
+            return
+        if run["start"] is None:
+            # Waiting for the ignition (minimum off time, November 28: 27 min)
+            if d.status != "preheat":
+                self.state["preheat_run"] = None
+                self._save()
+            elif code in IGNITION or (code in BURNING and temperature is not None):
+                run["start"], run["from"] = now.isoformat(), temperature
+                self._save()
+            return
         start = dt_util.parse_datetime(run["start"])
         changed = self.state["power_changed"]
-        stopped = (
-            self.preset != AUTO
-            or not self.enabled
-            or self._window_since is not None
-            or (run["power"] is not None and changed is not None and changed > start + timedelta(minutes=2))
-        )
+        power_changed = run["power"] is not None and changed is not None and changed > start + timedelta(minutes=2)
         reached = temperature is not None and temperature >= run["target"]
-        if not stopped and not reached and d.status == "preheat":
+        if not power_changed and not reached and d.status == "preheat":
             return
         self.state["preheat_run"] = None
         self._save()
-        if stopped or temperature is None:
-            self._log("Pre-heat not measured (power, preset or window changed)")
+        if temperature is None:
             return
         hours = (now - start).total_seconds() / 3600 - run["ignition"] / 60
         gain = temperature - run["from"]

@@ -43,6 +43,7 @@ from .const import (
     O_TERM_SETPOINT,
     OFF,
     PREHEAT_BELOW,
+    PREHEAT_CHAIN,
     PREHEAT_CLIMB,
     PREHEAT_MIN,
     PREHEAT_STRATEGIES,
@@ -196,6 +197,12 @@ def auto_target(i: Inputs) -> tuple[float, str, datetime | None]:
     day = next_occurrence(i.now, day_start)
     lead = preheat_lead(i)
     if lead is not None and i.now >= day - timedelta(minutes=lead):
+        return o[O_DAY_TARGET], "preheat", day
+    # A night heating that would stop just before the pre-heat: stopped, the stove could not light
+    # again in time (final cleaning + minimum off time), and it would cost one more ignition
+    # (November 28: stop at 05:03, pre-heat due at 05:32, lit at 05:59, 6 min late).
+    chain = timedelta(minutes=o[O_MIN_OFF] + PREHEAT_CHAIN)
+    if lead is not None and i.state in STABLE and i.now >= day - timedelta(minutes=lead) - chain:
         return o[O_DAY_TARGET], "preheat", day
     return o[O_NIGHT_TARGET], "night", None
 

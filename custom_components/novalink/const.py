@@ -190,10 +190,12 @@ PREHEAT_MIN = 0.5  # °C missing before a pre-heat is worth an ignition
 PREHEAT_CLIMB = 2  # levels a pre-heat may add to the one of its strategy
 MAX_TEMPERATURE_MARGIN = 2.0  # °C under the safety limit: no power increase any more
 PREHEAT_KEPT = 6  # pre-heats kept for the correction of the expected rise
-PREHEAT_MIN_GAIN = 1.0  # °C: a smaller pre-heat is not measured
+PREHEAT_MIN_GAIN = 0.8  # °C: a smaller pre-heat is not measured
 PREHEAT_RATIO_MIN, PREHEAT_RATIO_MAX = 0.5, 2.0  # bounds of one measure
 PREHEAT_IGNITION = 15  # minutes between the ignition and the first degrees
 REPEAT_SETTLE = 120  # s: a sensor may send its former value again just before the new one
+PREHEAT_CHAIN = 30  # minutes of final cleaning and margin: a night heating that would stop closer to the
+# pre-heat than this + the minimum off time goes straight on into the pre-heat
 PREHEAT_BELOW = 0.2  # °C: pre-heat lights just below the target, not at target - delta
 JUMP = 2.0  # °C: a sudden change of the room sensor waits to be confirmed...
 JUMP_HOLD = 30  # ... for this many minutes

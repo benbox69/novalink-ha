@@ -27,8 +27,10 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .. import pellets
 from ..const import (
     AUTO,
+    BURNING,
     CONF_FALLBACK_TEMPERATURE,
     CONF_HEARTBEAT,
     CONF_INITIAL_PRESET,
@@ -50,6 +52,7 @@ from ..const import (
     PRESETS,
     ROOM_HEATING_RATE,
     SIGNAL_UPDATE,
+    STANDBY,
 )
 from ..logic import (
     Decision,
@@ -150,6 +153,8 @@ class StoveController(
                 value = dt_util.parse_datetime(stored_value) if key in DATETIMES and stored_value else stored_value
                 if key in self.state:
                     self.state[key] = value
+        # Pellet measures kept before the outlier check (2.16.0)
+        self.state["hopper_drops"] = {k: pellets.cleaned(v) for k, v in self.state["hopper_drops"].items()}
         if self.state["rate_sensor"] != self.entity(CONF_TEMPERATURE):
             # No measure across two sensors
             self.state["reports"] = []
@@ -331,12 +336,13 @@ class StoveController(
             if self.preset == AUTO and self.state["preheat_until"] != d.preheat_until:
                 if d.preheat_until is not None and temperature is not None:
                     if self.state["preheat_run"] is None and d.target > temperature:
+                        burning = code in BURNING or code == STANDBY
                         self.state["preheat_run"] = {
-                            "start": now.isoformat(),
+                            "start": now.isoformat() if burning else None,  # else: at the ignition
                             "from": temperature,
                             "target": d.target,
                             "base": plan[2] / self.preheat_factor(),
-                            "ignition": plan[3],
+                            "ignition": 0.0 if burning else plan[3],
                             "power": plan[0],
                         }
                     power = "" if plan[0] is None else f" at power {plan[0]}"
@@ -347,7 +353,7 @@ class StoveController(
                 self.state["preheat_until"] = d.preheat_until
                 self._save()
             self.decision = d
-            self._track_preheat(now, d, temperature)
+            self._track_preheat(now, d, temperature, code)
             if d.status == "too_hot":
                 self._alert("too_hot", temperature=fmt(inputs.hottest))
             else:

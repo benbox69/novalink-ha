@@ -155,6 +155,9 @@ class HopperMixin:
             return
         key = str(segment["power"])
         drops = self.state["hopper_drops"]
+        if not pellets.plausible(drops.get(key, []), drop):
+            self._log(f"Pellets: power {key}, {drop * 100:.2f} cm/h left out (far from the usual)")
+            return
         self.state["hopper_drops"] = {**drops, key: pellets.keep(drops.get(key, []), drop)}
         self._log(f"Pellets: power {key} lowers the level by {drop * 100:.2f} cm/h")
         self._save()

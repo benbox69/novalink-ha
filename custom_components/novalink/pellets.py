@@ -18,6 +18,7 @@ SEGMENT_MIN = 45  # min: shortest steady burn giving a measure
 SEGMENT_MAX = 120  # min: a longer burn gives several measures
 SEGMENT_SAMPLES = 20  # readings needed in a measure
 MAX_DROP = 0.2  # m/h: faster is a wrong reading
+OUTLIER = 2.5  # a measure this many times away from the usual one is a wrong reading
 REFILL_STEP = 0.02  # m: the pellets rose by more, someone poured some
 SPIKE = 0.02  # m from the readings around: left out
 SPIKE_SPAN = 7  # readings on each side
@@ -66,6 +67,24 @@ def segment_drop(samples: list[tuple[datetime, float]]) -> float | None:
 
 def keep(values: list[float], value: float) -> list[float]:
     return [*values, round(value, 5)][-KEPT:]
+
+
+def plausible(values: list[float], drop: float) -> bool:
+    """A new measure of a power level, against the ones already kept: from two of them on, one more
+    than OUTLIER times away from their median is a wrong reading (November 28: 9 cm/h and 0.06 cm/h
+    at power 2, about 1.9 usually)."""
+    if len(values) < 2:
+        return True
+    usual = median(values)
+    return usual / OUTLIER <= drop <= usual * OUTLIER
+
+
+def cleaned(values: list[float]) -> list[float]:
+    """Measures kept before the check above: the ones far from the median of all are left out."""
+    if len(values) < 3:
+        return values
+    usual = median(values)
+    return [v for v in values if usual / OUTLIER <= v <= usual * OUTLIER]
 
 
 def consumption(drops: dict[str, list[float]], capacity: float, full: float, empty: float) -> dict:
