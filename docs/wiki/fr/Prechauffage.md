@@ -25,8 +25,16 @@ doit démarrer dans moins de *repos minimum + 30 min* (1 h avec les réglages pa
 directement en préchauffage**. La cible devient tout de suite celle du jour, et le poêle ne s'arrête pas au seuil de
 nuit. Cet enchaînement peut commencer plus tôt que le *préchauffage maximum*.
 
+Depuis la version 2.16.1, pour prévoir ce préchauffage, NovaLink part de la température que la pièce **aura après
+avoir refroidi** pendant ce même délai, poêle éteint. Il utilise les [pertes de la maison](Puissance-adaptative) et
+l'écart avec l'extérieur. Une pièce encore chaude donnerait sinon un préchauffage prévu trop tard. Sans *température
+extérieure*, il part de la température actuelle.
+
 Exemple du 28 novembre, avant ce changement : arrêt à 5 h 03 sur le seuil de nuit, préchauffage prévu à 5 h 32. Le
 repos minimum n'a permis l'allumage qu'à 5 h 59 : cible du jour atteinte 6 min en retard, et un allumage de plus.
+
+Exemple du 29 novembre, avant la 2.16.1 : à l'arrêt de 4 h 29, le préchauffage semblait prévu à 5 h 42. Une fois la
+pièce refroidie, il était dû à 5 h 14 : un allumage de plus.
 
 ## Stratégie
 
@@ -51,7 +59,8 @@ de 2 °C de la température maximale.
 
 **Cible atteinte avant le début du jour** : NovaLink revient tout de suite à la *puissance préférée* (dans les limites
 du poêle et de la puissance maximale). Le poêle continue de chauffer et la pièce monte doucement vers le seuil
-d'arrêt, au lieu de le dépasser avant le réveil. À partir du début du jour, les règles normales d'Auto s'appliquent.
+d'arrêt, au lieu de le dépasser avant le réveil. À partir du début du jour, les règles d'Auto s'appliquent : voir la
+[puissance adaptative](Puissance-adaptative) pour la fin de la montée.
 
 Seules les vraies mesures comptent (de moins de 10 min). Une valeur répétée par le thermomètre ne compte qu'après
 2 min : certains renvoient l'ancienne valeur juste avant la nouvelle.

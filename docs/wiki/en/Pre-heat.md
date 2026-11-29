@@ -25,8 +25,16 @@ pre-heat is due in less than *minimum off time + 30 min* (1 h with the default s
 into the pre-heat**. The target becomes the day target at once, and the stove does not stop at the night threshold.
 This can start earlier than the *maximum pre-heat*.
 
+Since version 2.16.1, to foresee this pre-heat, NovaLink starts from the temperature the room **will have once it has
+cooled down** over that same time, with the stove off. It uses [how the house loses heat](Adaptive-power) and the
+difference with the outdoor. A room that is still warm would otherwise give a pre-heat foreseen too late. Without an
+*outdoor temperature*, it starts from the present temperature.
+
 Example of November 28, before this change: stop at 05:03 on the night threshold, pre-heat due at 05:32. The minimum
 off time only let the stove light at 05:59: day target reached 6 min late, and one ignition more.
+
+Example of November 29, before 2.16.1: at the 04:29 stop, the pre-heat seemed due at 05:42. Once the room had cooled
+down, it was due at 05:14: one ignition more.
 
 ## Strategy
 
@@ -51,7 +59,8 @@ maximum temperature.
 
 **Target reached before the day starts**: NovaLink goes back to the *preferred power* at once (within the limits of
 the stove and of the maximum power). The stove keeps heating and the room rises gently towards the stop threshold,
-instead of overshooting before you wake up. From the start of the day, the normal Auto rules apply.
+instead of overshooting before you wake up. From the start of the day, the Auto rules apply: see
+[adaptive power](Adaptive-power) for the end of the rise.
 
 Only real readings count (less than 10 min old). A value repeated by the thermometer only counts after 2 min: some
 send the former value again just before the new one.
