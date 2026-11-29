@@ -133,6 +133,7 @@ class Inputs:
     preheat_until: datetime | None = None
     preheat_rate: float | None = None  # expected with the power of the pre-heat, else heating_rate
     preheat_extra: float = 0.0  # minutes of ignition, when the rate does not include it
+    cooling: float = 0.0  # °C/h the room loses with the stove off (learnt loss x gap to the outdoor)
     term: bool = False  # a TERM contact is configured
     regulating: bool | None = None  # TERM open (modulation), None when unavailable
     manual_target: float | None = None  # target chosen in Manual
@@ -166,13 +167,16 @@ class Decision:
     work_below: float | None = None  # Comfort / Boost with TERM: back to work below
 
 
-def preheat_lead(i: Inputs) -> float | None:
-    """Minutes before day start the pre-heat has to begin: missing degrees / expected rise."""
+def preheat_lead(i: Inputs, temperature: float | None = None) -> float | None:
+    """Minutes before day start the pre-heat has to begin: missing degrees / expected rise.
+
+    `temperature`: the room temperature to start from, the present one by default."""
     o = i.options
     rate = i.heating_rate if i.preheat_rate is None else i.preheat_rate
-    if not o[O_PREHEAT] or i.temperature is None or rate <= 0:
+    temperature = i.temperature if temperature is None else temperature
+    if not o[O_PREHEAT] or temperature is None or rate <= 0:
         return None
-    missing = o[O_DAY_TARGET] - i.temperature
+    missing = o[O_DAY_TARGET] - temperature
     if missing < PREHEAT_MIN:
         return None
     return min(missing / rate * 60 + i.preheat_extra, o[O_PREHEAT_MAX])
@@ -201,9 +205,15 @@ def auto_target(i: Inputs) -> tuple[float, str, datetime | None]:
     # A night heating that would stop just before the pre-heat: stopped, the stove could not light
     # again in time (final cleaning + minimum off time), and it would cost one more ignition
     # (November 28: stop at 05:03, pre-heat due at 05:32, lit at 05:59, 6 min late).
+    # The pre-heat foreseen from a warm room is late: stopped, the room cools down and the pre-heat
+    # comes closer (November 29: foreseen at 05:42 when the night heating stopped at 04:29, due at
+    # 05:14 once the room had cooled). So foreseen from the room as it will be after the chain time.
     chain = timedelta(minutes=o[O_MIN_OFF] + PREHEAT_CHAIN)
-    if lead is not None and i.state in STABLE and i.now >= day - timedelta(minutes=lead) - chain:
-        return o[O_DAY_TARGET], "preheat", day
+    if i.state in STABLE and i.temperature is not None:
+        cooled = i.temperature - max(i.cooling, 0.0) * chain.total_seconds() / 3600
+        later = preheat_lead(i, cooled)
+        if later is not None and i.now >= day - timedelta(minutes=later) - chain:
+            return o[O_DAY_TARGET], "preheat", day
     return o[O_NIGHT_TARGET], "night", None
 
 
@@ -368,6 +378,7 @@ def adapt_power(
     needed: float | None,
     weak_fire: bool = False,
     lower_at_goal: bool = True,
+    settle_at: float | None = None,
 ) -> int | None:
     """Adaptive power: new power level to write, or None.
 
@@ -379,6 +390,9 @@ def adapt_power(
 
     `goal`: the temperature where the stove stops (stop threshold), or the target when it regulates
     on its own.
+    `settle_at`: once the room is there (the day target after a pre-heat), back to the preferred power
+    at once and never up: the rest of the way to the stop threshold is done gently (November 29:
+    power 4 of the pre-heat kept after day start, the room at 20.1 °C for a stop at 21).
     """
     if current is None:
         return None
@@ -386,10 +400,12 @@ def adapt_power(
         return maximum
     if working_since is None or temperature is None or goal is None:
         return None
+    preferred = min(preferred, maximum)
+    if settle_at is not None and temperature >= settle_at:
+        return preferred if current > preferred else None
     step = timedelta(minutes=step_minutes)
     if now - working_since < step or (last_change is not None and now - last_change < step):
         return None
-    preferred = min(preferred, maximum)
     if temperature >= goal:
         return current - 1 if current > preferred and lower_at_goal else None
     if rise_rate is None or needed is None or weak_fire or current >= maximum:

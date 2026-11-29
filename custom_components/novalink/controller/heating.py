@@ -201,6 +201,13 @@ class HeatingMixin:
         """°C/h lost per °C over the outdoor temperature."""
         return loss_coefficient(self.state["rest_measures"])
 
+    def cooling(self, temperature: float | None) -> float:
+        """°C/h the room loses with the stove off, 0 when unknown."""
+        outdoor = self.outdoor()
+        if temperature is None or outdoor is None:
+            return 0.0
+        return max(self.heat_loss() * (temperature - outdoor), 0.0)
+
     def estimated_rates(self, goal: float, maximum: int) -> dict[int, float]:
         """Expected rise of every level, measured or guessed, half way to the goal."""
         temperature, outdoor = self.temperature(), self.outdoor()

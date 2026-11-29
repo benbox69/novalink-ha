@@ -313,6 +313,7 @@ class StoveController(
                 heating_rate=self.heating_rate(),
                 preheat_rate=plan[2],
                 preheat_extra=plan[3],
+                cooling=self.cooling(temperature),
                 preheat_until=self.state["preheat_until"] if self.preset == AUTO else None,
                 term=self.entity(CONF_TERM) is not None,
                 regulating=self.regulating(),

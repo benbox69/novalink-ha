@@ -208,6 +208,7 @@ class ActuatorsMixin:
             needed=self.needed,
             weak_fire=self.weak_fire or self.near_limit(),
             lower_at_goal=self.preset not in HYSTERESIS_PRESETS,
+            settle_at=d.target if d.status == "auto_day" else None,
         )
         if new is None or new == current:
             return
@@ -215,6 +216,8 @@ class ActuatorsMixin:
             why = f"room rising {self.rise:.1f} °C/h, {self.needed:.1f} needed to be at {fmt(goal)} °C in time"
         elif current is not None and current > maximum:
             why = "quiet night" if night else "maximum power"
+        elif d.status == "auto_day" and temperature is not None and d.target is not None and temperature >= d.target:
+            why = f"{fmt(d.target)} °C reached, on gently to {fmt(goal)} °C"
         else:
             why = f"{fmt(goal)} °C reached"
         if await self._write(CONF_POWER, new, now, f"power {current} → {new} ({why})"):
