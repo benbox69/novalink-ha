@@ -5,9 +5,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from homeassistant.const import STATE_HOME, STATE_ON
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from ..const import (
+    ALARM_CAUSES,
+    BOARD_ALARM_CODE,
+    BOARD_DISPLAY_TEXT,
     CONF_FALLBACK_TEMPERATURE,
     CONF_OUTDOOR,
     CONF_POWER,
@@ -120,6 +124,29 @@ class ReadingsMixin:
         if state is None or state.state in ("unavailable", "unknown"):
             return None
         return state.state
+
+    def board_value(self, names: tuple[str, ...]) -> str | None:
+        """State of another entity of the board that publishes the stove state, found by its name."""
+        entity_id = self.entity(CONF_STATE)
+        registry = er.async_get(self.hass)
+        state_entry = registry.async_get(entity_id) if entity_id else None
+        if state_entry is None or state_entry.device_id is None:
+            return None
+        for entry in er.async_entries_for_device(registry, state_entry.device_id):
+            if (entry.original_name or "").strip().lower() in names:
+                state = self.hass.states.get(entry.entity_id)
+                if state is not None and state.state not in ("unavailable", "unknown", ""):
+                    return state.state
+        return None
+
+    def alarm_cause(self) -> tuple[str | None, str | None]:
+        """(cause key, text of the stove display) of an alarm, when the board publishes them."""
+        raw = self.board_value(BOARD_ALARM_CODE)
+        try:
+            code = int(float(raw)) if raw is not None else 0
+        except ValueError:
+            code = 0
+        return ALARM_CAUSES.get(code), self.board_value(BOARD_DISPLAY_TEXT)
 
     def power_level(self) -> int | None:
         value = float_state(self.hass, self.entity(CONF_POWER))

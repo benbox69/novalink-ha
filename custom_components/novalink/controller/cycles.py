@@ -78,7 +78,8 @@ class CyclesMixin:
             # Often 8 then 9, also in the middle of the work: an ignition failed only if it was
             # igniting, and a heating cut short says nothing about the room
             if previous in IGNITION and (self.state["cycle"] or {}).get("worked") is False:
-                self._ignition_failed()
+                # The alarm alert says it with its cause: one notification, not two
+                self._ignition_failed(notify=self.alarm_cause()[0] is None)
             self.state["cycle"] = None
         if code == WORK:
             self._stop_asked = False
@@ -110,9 +111,10 @@ class CyclesMixin:
             return True
         return False
 
-    def _ignition_failed(self) -> None:
+    def _ignition_failed(self, notify: bool = True) -> None:
         self.state["failed_ignitions"] += 1
-        self._alert("ignition_failed")
+        if notify:
+            self._alert("ignition_failed")
         if self.ignition_blocked:
             self._alert("ignition_blocked", count=self.state["failed_ignitions"])
 

@@ -7,6 +7,19 @@ from typing import Any
 MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
     "en": {
         "alarm": ("Pellet stove: alarm", "The stove reports an alarm (code {code}). Check it."),
+        "alarm_no_ignition": (
+            "Pellet stove: ignition failed",
+            "The fire did not start ({display}): hopper empty, pellets no longer coming down, brazier dirty or igniter. Empty the brazier, fill the hopper, then acknowledge the alarm on the stove.",
+        ),
+        "alarm_no_pellets": (
+            "Pellet stove: no more pellets",
+            "The fire went out for lack of pellets ({display}). Fill the hopper, empty the brazier, then acknowledge the alarm on the stove.",
+        ),
+        "alarm_smoke_probe": (
+            "Pellet stove: smoke probe",
+            "The stove reports a fault of its smoke probe ({display}). Check the probe and its connector, then acknowledge the alarm on the stove.",
+        ),
+        "alarm_display": ("Pellet stove: alarm", "The stove reports an alarm (code {code}): {display}. Check it."),
         "alarm_weak_fire": (
             "Pellet stove: alarm",
             "The stove reports an alarm (code {code}). The fire had been weak since {since}: probably no more pellets, or they no longer come down. Check the hopper, the screw and the brazier.",
@@ -56,6 +69,19 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
     },
     "fr": {
         "alarm": ("Poêle : alarme", "Le poêle signale une alarme (code {code}). À vérifier."),
+        "alarm_no_ignition": (
+            "Poêle : échec d'allumage",
+            "Le feu n'a pas pris ({display}) : trémie vide, granulés qui ne descendent plus, brasero encrassé ou bougie. Vide le brasero, remplis la trémie, puis acquitte l'alarme sur le poêle.",
+        ),
+        "alarm_no_pellets": (
+            "Poêle : plus de granulés",
+            "Le feu s'est éteint faute de granulés ({display}). Remplis la trémie, vide le brasero, puis acquitte l'alarme sur le poêle.",
+        ),
+        "alarm_smoke_probe": (
+            "Poêle : sonde des fumées",
+            "Le poêle signale un défaut de sa sonde des fumées ({display}). Vérifie la sonde et son connecteur, puis acquitte l'alarme sur le poêle.",
+        ),
+        "alarm_display": ("Poêle : alarme", "Le poêle signale une alarme (code {code}) : {display}. À vérifier."),
         "alarm_weak_fire": (
             "Poêle : alarme",
             "Le poêle signale une alarme (code {code}). Le feu faiblissait depuis {since} : probablement plus de granulés, ou ils ne descendent plus. Vérifie la trémie, la vis et le brasero.",
@@ -110,4 +136,6 @@ def message(language: str, key: str, **values: Any) -> tuple[str, str]:
     """(title, text) of an alert."""
     table = MESSAGES.get((language or "en").split("-")[0], MESSAGES["en"])
     title, text = table[key]
+    if not values.get("display"):
+        text = text.replace(" ({display})", "")  # the board does not publish the display
     return title, text.format(**values)

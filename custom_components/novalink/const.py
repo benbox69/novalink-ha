@@ -155,6 +155,11 @@ DEFAULT_OPTIONS: dict = {
 # Micronova state codes (RAM 0x21)
 KNOWN_CODES = range(11)  # anything else is a communication glitch
 ALARMS = {8, 9, 10}  # 8: general alarm on the X100 EVO ("no pellets" elsewhere), 9: ignition failure
+# Cause of the alarm read by the NovaLink board ("Alarm code" sensor, RAM 0x33 on the X100 EVO): 0 out of an
+# alarm. Measured: 0x01 smoke probe (2026-11-14), 0x08 failed ignition (2026-11-30), 0x10 no pellets (2026-11-24)
+ALARM_CAUSES = {0x01: "smoke_probe", 0x08: "no_ignition", 0x10: "no_pellets"}
+BOARD_ALARM_CODE = ("alarm code", "code alarme")
+BOARD_DISPLAY_TEXT = ("display text", "texte afficheur")
 BURNING = {3, 4, 5}  # fire present, work, brazier cleaning (maintenance hours)
 OFF = 0
 IGNITION = {1, 2, 3}  # start, pellet loading, fire present

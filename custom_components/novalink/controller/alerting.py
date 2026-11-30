@@ -82,10 +82,19 @@ class AlertingMixin:
             self._alert("reachable")
             self._clear("reachable")
         if code in ALARMS:
+            cause, display = self.alarm_cause()
             weak = self._weak_seen
-            if weak is not None and now - weak[1] <= timedelta(minutes=WEAK_FIRE_MEMORY):
+            if (
+                cause in (None, "no_pellets")
+                and weak is not None
+                and now - weak[1] <= timedelta(minutes=WEAK_FIRE_MEMORY)
+            ):
                 since = dt_util.as_local(weak[0]).strftime("%H:%M")
                 self._alert("alarm", text="alarm_weak_fire", code=code, since=since)
+            elif cause is not None:
+                self._alert("alarm", text=f"alarm_{cause}", code=code, display=display or "")
+            elif display:
+                self._alert("alarm", text="alarm_display", code=code, display=display)
             else:
                 self._alert("alarm", code=code)
         else:
