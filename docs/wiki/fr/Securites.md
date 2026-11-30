@@ -15,6 +15,10 @@ Le poêle garde toutes ses sécurités d'origine. NovaLink et la carte en ajoute
 ### Ménager la bougie et le brasero
 
 - **Repos minimum** (30 min) après l'arrêt complet avant un nouvel allumage.
+- **Sortie d'alarme** (depuis la 2.17.1) : une fois l'alarme acquittée, le repos minimum compte à partir du **début de
+  l'alarme**, puisque le poêle est arrêté depuis. Après une longue alarme, il n'y a donc plus d'attente une fois le
+  poêle éteint. Le journal indique `Alarm acknowledged`. Si Home Assistant a redémarré pendant l'alarme, le repos
+  compte à partir de l'arrêt.
 - **Durée minimale de chauffe** (30 min) avant un arrêt sur le seuil, sauf si la pièce le dépasse de 1 °C.
 - **Échecs d'allumage** : après 2 échecs de suite, NovaLink n'essaie plus (les granulés s'accumuleraient dans le
   brasero) et prévient. Choisir un mode relance les essais. Ne comptent pas : un allumage arrêté depuis Home

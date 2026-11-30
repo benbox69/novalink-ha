@@ -15,6 +15,10 @@ The stove keeps all its original safety features. NovaLink and the board add mor
 ### Spare the igniter and the brazier
 
 - **Minimum off time** (30 min) after the complete stop before a new ignition.
+- **Out of an alarm** (since 2.17.1): once the alarm is acknowledged, the minimum off time counts from the **start of
+  the alarm**, since the stove has been stopped from then on. After a long alarm, there is therefore no more waiting
+  once the stove is off. The logbook shows `Alarm acknowledged`. If Home Assistant restarted during the alarm, the
+  time counts from the stop.
 - **Minimum burn time** (30 min) before a stop on the threshold, unless the room is 1 °C over it.
 - **Failed ignitions**: after 2 failures in a row, NovaLink stops trying (pellets would pile up in the brazier) and
   warns you. Choosing a preset resumes. These do not count: an ignition stopped from Home Assistant, nor, once in a
