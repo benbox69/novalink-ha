@@ -12,12 +12,14 @@ from ..const import (
     AWAY,
     BOOST,
     CONF_PRESENCE,
+    CONF_SETPOINT,
     CONF_TERM,
     DOMAIN,
     ECO,
     FINAL_CLEANING,
     IGNITION,
     MANUAL,
+    MAX_STOVE_SETPOINT,
     O_AUTO_AWAY,
     O_AUTO_AWAY_DELAY,
     O_BOOST_DURATION,
@@ -27,6 +29,7 @@ from ..const import (
     RUNNING,
     STOVE_REGULATED,
 )
+from .util import float_state, fmt
 
 
 class PresetsMixin:
@@ -114,6 +117,38 @@ class PresetsMixin:
         self.state["manual_power"] = min(max(int(level), self.power_range()[0]), self.power_range()[1])
         self._save()
         await self.async_evaluate()
+
+    def _adopt_panel_changes(self) -> None:
+        """Manual: a power or a setpoint changed on the stove itself becomes the manual choice, instead
+        of being written back (November 30: power 5 chosen on the panel, set back to 3 by NovaLink).
+        A change NovaLink did not make is the panel's: what NovaLink writes is the manual choice."""
+        power, setpoint = self.power_level(), float_state(self.hass, self.entity(CONF_SETPOINT))
+        if self.preset == MANUAL and self.enabled:
+            if (
+                power is not None
+                and self._seen_power is not None
+                and power != self._seen_power
+                and power != self.state["manual_power"]
+            ):
+                self.state["manual_power"] = power
+                self._save()
+                self._log(f"Power {power} set on the stove: kept in Manual")
+            stove_regulated = not self.entity(CONF_TERM)
+            if (
+                stove_regulated
+                and setpoint is not None
+                and self._seen_setpoint is not None
+                and setpoint != self._seen_setpoint
+                and self.state["manual_target"] is not None
+                and setpoint != min(round(self.state["manual_target"]), MAX_STOVE_SETPOINT)
+            ):
+                self.state["manual_target"] = float(setpoint)
+                self._save()
+                self._log(f"Setpoint {fmt(setpoint)} °C set on the stove: kept in Manual")
+        if power is not None:
+            self._seen_power = power
+        if setpoint is not None:
+            self._seen_setpoint = setpoint
 
     def _handle_override(self, code: int | None) -> None:
         """The temporary target ends with the heating cycle (also when the end was missed
