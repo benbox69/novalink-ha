@@ -75,6 +75,7 @@ class CyclesMixin:
                     self._ignition_failed()
             self._learn(now)
         elif code in ALARMS and previous not in ALARMS:
+            self._alarm_since = now
             # Often 8 then 9, also in the middle of the work: an ignition failed only if it was
             # igniting, and a heating cut short says nothing about the room
             if previous in IGNITION and (self.state["cycle"] or {}).get("worked") is False:
@@ -96,8 +97,16 @@ class CyclesMixin:
         elif self.state["burning_since"] is None:
             self.state["burning_since"] = now
         if code == OFF:
-            self.state["last_off"] = now
+            # Out of an alarm (acknowledged, then often a final cleaning): the stove has been stopped
+            # since the alarm began, the minimum off time counts from then (November 30: alarm at 00:30,
+            # acknowledged at 07:53, it waited until 08:23 for nothing)
+            if self._alarm_since is not None:
+                self._log("Alarm acknowledged")
+            self.state["last_off"] = self._alarm_since or now
+            self._alarm_since = None
             self.state["lit_on_probe"] = False
+        elif code not in ALARMS and code != FINAL_CLEANING:
+            self._alarm_since = None
         self._save()
 
     def _stopped_by_hand(self, now: datetime) -> bool:

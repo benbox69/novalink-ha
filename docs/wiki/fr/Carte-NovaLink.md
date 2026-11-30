@@ -34,7 +34,8 @@ Les limites de puissance et de consigne sont lues sur les attributs `min` / `max
 | 10 | Alarme |
 
 Les codes 8 et 9 ne disent pas la cause. Le firmware récent publie aussi `Alarm code`, `Alarm` et `Display text`
-(texte de l'écran du poêle) ; NovaLink ne les lit pas encore.
+(texte de l'écran du poêle). Depuis la version 2.17.0, NovaLink lit `Alarm code` et `Display text` pour donner la
+[cause dans l'alerte](Alertes-fenetres-granules-entretien#cause-dune-alarme).
 
 ## Le battement NovaLink
 

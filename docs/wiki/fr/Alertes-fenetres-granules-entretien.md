@@ -9,7 +9,7 @@ thermostat est en marche.
 
 | Alerte | Quand |
 |---|---|
-| Alarme du poêle | Code d'état 8, 9 ou 10 |
+| Alarme du poêle | Code d'état 8, 9 ou 10 ; avec la [cause](#cause-dune-alarme) si la carte la publie |
 | Échec d'allumage | L'allumage n'arrive jamais en travail |
 | Essais arrêtés | Trop d'échecs de suite : NovaLink n'essaie plus |
 | Poêle injoignable | Pas d'état du poêle depuis 15 min (puis « de retour ») |
@@ -23,6 +23,31 @@ thermostat est en marche.
 | Pas assez de granulés pour la nuit | En Auto, au début de la nuit (facultatif, voir [Granulés](#granulés)) |
 | Nettoyage / révision | Les heures de combustion sont atteintes |
 | Budget EEPROM | Le budget quotidien d'écritures est atteint |
+
+### Cause d'une alarme
+
+Depuis la version 2.17.0, l'alerte d'alarme donne la cause si la [carte NovaLink](Carte-NovaLink) publie les capteurs
+`Alarm code` et `Display text` (texte de l'écran du poêle), sur le même appareil que l'état du poêle. NovaLink les
+trouve tout seul : il n'y a rien à régler.
+
+Les codes ci-dessous ont été mesurés sur un X100 EVO.
+
+| `Alarm code` | Alerte | Que faire |
+|---|---|---|
+| 0x08 | Échec d'allumage (écran `MANQUE ALLUMAGE`) | Trémie vide, granulés qui ne descendent plus, brasero encrassé ou bougie : vider le brasero et remplir la trémie |
+| 0x10 | Plus de granulés (écran `MANQUE GRANULES`, feu qui s'éteint en travail) | Remplir la trémie et vider le brasero |
+| 0x01 | Sonde des fumées | Vérifier la sonde et son connecteur |
+
+- Ensuite, **acquitter l'alarme sur le poêle**. Sur le X100 EVO, l'éteindre puis le rallumer depuis Home Assistant
+  n'acquitte pas une alarme en mémoire (code 9) : essai du 30 novembre.
+- À l'allumage, le poêle ne fait pas la différence entre « plus de granulés » et « la flamme n'a pas pris ». Une
+  trémie vide peut donc donner un échec d'allumage (cas du 30 novembre).
+- Autre code : l'alerte cite le texte de l'écran, s'il est publié. Sans cause ni texte, elle donne seulement le code
+  d'état.
+- Si le [feu faiblissait](Puissance-adaptative) juste avant et que la cause est « plus de granulés » ou inconnue,
+  l'alerte le dit : probablement plus de granulés.
+- Un échec d'allumage qui finit en alarme avec une cause connue envoie **une seule** notification, celle de la
+  cause. L'échec compte quand même dans les essais (voir [Sécurités](Securites)).
 
 ## Fenêtres ouvertes
 

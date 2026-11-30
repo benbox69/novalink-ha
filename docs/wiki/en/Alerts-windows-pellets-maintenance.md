@@ -8,7 +8,7 @@ back to normal. *Unreachable*, *Unknown state* and *No temperature* are only sen
 
 | Alert | When |
 |---|---|
-| Stove alarm | State code 8, 9 or 10 |
+| Stove alarm | State code 8, 9 or 10; with the [cause](#cause-of-an-alarm) when the board publishes it |
 | Failed ignition | The ignition never reaches work |
 | Attempts stopped | Too many failures in a row: NovaLink stops trying |
 | Stove unreachable | No stove state for 15 min (then "connected again") |
@@ -22,6 +22,31 @@ back to normal. *Unreachable*, *Unknown state* and *No temperature* are only sen
 | Not enough pellets for the night | In Auto, at night start (optional, see [Pellets](#pellets)) |
 | Cleaning / service | The burning hours are reached |
 | EEPROM budget | The daily write budget is reached |
+
+### Cause of an alarm
+
+Since version 2.17.0, the alarm alert gives the cause when the [NovaLink board](NovaLink-board) publishes the
+`Alarm code` and `Display text` sensors (text of the stove display), on the same device as the stove state. NovaLink
+finds them on its own: there is nothing to set.
+
+The codes below were measured on an X100 EVO. The display texts are those of a stove set to French.
+
+| `Alarm code` | Alert | What to do |
+|---|---|---|
+| 0x08 | Failed ignition (display `MANQUE ALLUMAGE`) | Empty hopper, pellets no longer coming down, dirty brazier or igniter: empty the brazier and fill the hopper |
+| 0x10 | No more pellets (display `MANQUE GRANULES`, fire going out while working) | Fill the hopper and empty the brazier |
+| 0x01 | Smoke probe | Check the probe and its connector |
+
+- Then **acknowledge the alarm on the stove**. On the X100 EVO, switching it off and on from Home Assistant does
+  not acknowledge an alarm in memory (code 9): tested on November 30.
+- At ignition, the stove cannot tell "no more pellets" from "no flame". An empty hopper can therefore give a failed
+  ignition (seen on November 30).
+- Any other code: the alert quotes the display text, when published. With neither cause nor text, it only gives the
+  state code.
+- When the [fire was weak](Adaptive-power) just before and the cause is "no more pellets" or unknown, the alert says
+  so: probably no more pellets.
+- A failed ignition ending in an alarm with a known cause sends **one** notification, the cause. The failure still
+  counts among the attempts (see [Safety](Safety)).
 
 ## Open windows
 

@@ -88,6 +88,7 @@ class StoveController(
         self._lock = asyncio.Lock()
         self._unsubs: list = []
         self._known_code: int | None = None
+        self._alarm_since: datetime | None = None  # the stove went into an alarm (unknown after a restart)
         self._last_command: datetime | None = None
         self._last_service: str | None = None
         self._cut = False  # the thermostat was turned off during the ignition

@@ -34,7 +34,8 @@ The power and setpoint limits are read from the `min` / `max` attributes of the 
 | 10 | Alarm |
 
 Codes 8 and 9 do not tell the cause. The recent firmware also publishes `Alarm code`, `Alarm` and `Display text`
-(text of the stove display); NovaLink does not read them yet.
+(text of the stove display). Since version 2.17.0, NovaLink reads `Alarm code` and `Display text` to give the
+[cause in the alert](Alerts-windows-pellets-maintenance#cause-of-an-alarm).
 
 ## The NovaLink heartbeat
 
