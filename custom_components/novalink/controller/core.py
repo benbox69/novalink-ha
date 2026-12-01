@@ -198,6 +198,7 @@ class StoveController(
             async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=0),
         ]
         self._unsubs.append(self.hass.bus.async_listen(EVENT_CALL_SERVICE, self._on_service))
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_action))
         self._unsubs.append(async_at_started(self.hass, self._on_started))
 
     async def async_stop(self) -> None:

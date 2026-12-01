@@ -125,19 +125,25 @@ class ReadingsMixin:
             return None
         return state.state
 
-    def board_value(self, names: tuple[str, ...]) -> str | None:
-        """State of another entity of the board that publishes the stove state, found by its name."""
+    def board_entity(self, names: tuple[str, ...], domain: str | None = None) -> str | None:
+        """Another entity of the board that publishes the stove state, found by its name."""
         entity_id = self.entity(CONF_STATE)
         registry = er.async_get(self.hass)
         state_entry = registry.async_get(entity_id) if entity_id else None
         if state_entry is None or state_entry.device_id is None:
             return None
         for entry in er.async_entries_for_device(registry, state_entry.device_id):
-            if (entry.original_name or "").strip().lower() in names:
-                state = self.hass.states.get(entry.entity_id)
-                if state is not None and state.state not in ("unavailable", "unknown", ""):
-                    return state.state
+            if (entry.original_name or "").strip().lower() in names and domain in (None, entry.domain):
+                return entry.entity_id
         return None
+
+    def board_value(self, names: tuple[str, ...]) -> str | None:
+        """State of another entity of the board, found by its name; None when it has none."""
+        entity_id = self.board_entity(names)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is None or state.state in ("unavailable", "unknown", ""):
+            return None
+        return state.state
 
     def alarm_cause(self) -> tuple[str | None, str | None]:
         """(cause key, text of the stove display) of an alarm, when the board publishes them."""

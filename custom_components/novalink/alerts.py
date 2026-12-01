@@ -132,6 +132,17 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
 }
 
 
+ACTIONS: dict[str, dict[str, str]] = {
+    "en": {"acknowledge": "Acknowledge"},
+    "fr": {"acknowledge": "Acquitter"},
+}
+
+
+def action_title(language: str, key: str) -> str:
+    """Title of a notification button."""
+    return ACTIONS.get((language or "en").split("-")[0], ACTIONS["en"])[key]
+
+
 def message(language: str, key: str, **values: Any) -> tuple[str, str]:
     """(title, text) of an alert."""
     table = MESSAGES.get((language or "en").split("-")[0], MESSAGES["en"])

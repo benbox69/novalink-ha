@@ -5,12 +5,18 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
+from homeassistant.core import Event
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+from homeassistant.util import slugify
 
 from .. import pellets
-from ..alerts import message
+from ..alerts import action_title, message
 from ..const import (
+    ACTION_ACKNOWLEDGE,
     ALARMS,
+    BOARD_ACKNOWLEDGE,
     BRAZIER_CLEANING,
     CONF_TEMPERATURE,
     DOMAIN,
@@ -91,12 +97,19 @@ class AlertingMixin:
             ):
                 since = dt_util.as_local(weak[0]).strftime("%H:%M")
                 self._alert("alarm", text="alarm_weak_fire", code=code, since=since)
+            ack = ("acknowledge",) if self.board_entity(BOARD_ACKNOWLEDGE, "button") else ()
+            if (
+                cause in (None, "no_pellets")
+                and weak is not None
+                and now - weak[1] <= timedelta(minutes=WEAK_FIRE_MEMORY)
+            ):
+                pass  # sent above
             elif cause is not None:
-                self._alert("alarm", text=f"alarm_{cause}", code=code, display=display or "")
+                self._alert("alarm", text=f"alarm_{cause}", actions=ack, code=code, display=display or "")
             elif display:
-                self._alert("alarm", text="alarm_display", code=code, display=display)
+                self._alert("alarm", text="alarm_display", actions=ack, code=code, display=display)
             else:
-                self._alert("alarm", code=code)
+                self._alert("alarm", actions=ack, code=code)
         else:
             self._clear("alarm")
         level = self.hopper_level()
@@ -114,8 +127,9 @@ class AlertingMixin:
             else:
                 self._clear(key)
 
-    def _alert(self, key: str, *, text: str | None = None, **values: Any) -> None:
-        """Sends an alert once; `_clear` re-arms it. `text`: another message for this alert."""
+    def _alert(self, key: str, *, text: str | None = None, actions: tuple[str, ...] = (), **values: Any) -> None:
+        """Sends an alert once; `_clear` re-arms it. `text`: another message for this alert.
+        `actions`: buttons of the notification, on the phones of the mobile app (see `_on_action`)."""
         if self.state["alerts"].get(key):
             return
         self.state["alerts"] = {**self.state["alerts"], key: True}
@@ -124,10 +138,44 @@ class AlertingMixin:
         if len(self.hass.config_entries.async_entries(DOMAIN)) > 1:
             title = f"{title} ({self.name})"  # which stove
         self._log(f"Alert: {title} – {body}")
+        buttons = [
+            {
+                "action": f"{ACTION_ACKNOWLEDGE}_{self.entry.entry_id}",
+                "title": action_title(self.hass.config.language, a),
+            }
+            for a in actions
+        ]
         for entity_id in self.options[O_NOTIFY] or ():
-            self.hass.async_create_task(
-                self._call("notify", "send_message", {"entity_id": entity_id, "title": title, "message": body})
-            )
+            service = self._mobile_app_service(entity_id) if buttons else None
+            if service is not None:
+                data = {"title": title, "message": body, "data": {"actions": buttons}}
+                self.hass.async_create_task(self._call("notify", service, data))
+            else:
+                self.hass.async_create_task(
+                    self._call("notify", "send_message", {"entity_id": entity_id, "title": title, "message": body})
+                )
+
+    def _mobile_app_service(self, entity_id: str) -> str | None:
+        """Notify service of the mobile app behind a notify entity: the one that takes buttons."""
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None or entry.platform != "mobile_app" or entry.device_id is None:
+            return None
+        device = dr.async_get(self.hass).async_get(entry.device_id)
+        if device is None:
+            return None
+        service = f"mobile_app_{slugify(device.name_by_user or device.name or '')}"
+        return service if self.hass.services.has_service("notify", service) else None
+
+    async def _on_action(self, event: Event) -> None:
+        """A button of a notification was pressed on a phone."""
+        if event.data.get("action") != f"{ACTION_ACKNOWLEDGE}_{self.entry.entry_id}":
+            return
+        button = self.board_entity(BOARD_ACKNOWLEDGE, "button")
+        if self.stove_code() not in ALARMS or button is None:
+            self._log("Acknowledge from the notification: no alarm any more, nothing done")
+            return
+        if await self._call("button", "press", {"entity_id": button}):
+            self._log("Alarm acknowledged from the notification")
 
     def _clear(self, key: str) -> bool:
         if not self.state["alerts"].get(key):
