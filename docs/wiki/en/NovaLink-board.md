@@ -37,6 +37,9 @@ Codes 8 and 9 do not tell the cause. The recent firmware also publishes `Alarm c
 (text of the stove display). Since version 2.17.0, NovaLink reads `Alarm code` and `Display text` to give the
 [cause in the alert](Alerts-windows-pellets-maintenance#cause-of-an-alarm).
 
+It also publishes the `Acknowledge alarm` button, which only acts in states 8, 9 and 10. NovaLink uses it for the
+[Acknowledge button](Alerts-windows-pellets-maintenance#acknowledge-button) of the notification.
+
 ## The NovaLink heartbeat
 
 - Every minute, NovaLink writes into the `Heartbeat` number of the board the temperature it regulates on (to 0.1 °C).

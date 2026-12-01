@@ -44,6 +44,16 @@ this preset and with the *Power level* entity). The stove stays on and regulates
 night. Both choices are remembered; leaving Manual restores the previous power. Windows, automatic away, alerts and
 the EEPROM budget still apply.
 
+**Settings made on the stove** (since 2.17.2): in Manual, a power or a setpoint changed on the stove panel becomes
+your choice. The thermostat shows it (*Power* or target), and NovaLink no longer writes the former value back.
+
+- The logbook shows `Power N set on the stove: kept in Manual` or `Setpoint N °C set on the stove: kept in Manual`.
+- Any change NovaLink did not write itself counts, for instance also a change made directly on the entities of the
+  board.
+- The setpoint is only taken over **without** a [TERM contact](TERM-contact). With TERM, the stove setpoint belongs
+  to NovaLink; the power is always taken over.
+- A change made while Home Assistant is stopped or restarting is not taken over.
+
 ## Quiet night
 
 Option for every preset except Manual: the power is capped (2 by default) between night start and day start. With

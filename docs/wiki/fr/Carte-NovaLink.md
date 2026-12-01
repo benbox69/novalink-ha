@@ -37,6 +37,9 @@ Les codes 8 et 9 ne disent pas la cause. Le firmware récent publie aussi `Alarm
 (texte de l'écran du poêle). Depuis la version 2.17.0, NovaLink lit `Alarm code` et `Display text` pour donner la
 [cause dans l'alerte](Alertes-fenetres-granules-entretien#cause-dune-alarme).
 
+Il publie aussi le bouton `Acknowledge alarm`, qui n'agit que dans les états 8, 9 et 10. NovaLink l'utilise pour le
+[bouton Acquitter](Alertes-fenetres-granules-entretien#bouton-acquitter) de la notification.
+
 ## Le battement NovaLink
 
 - Chaque minute, NovaLink écrit dans le nombre `Heartbeat` de la carte la température sur laquelle il régule (0,1 °C

@@ -37,8 +37,10 @@ The codes below were measured on an X100 EVO. The display texts are those of a s
 | 0x10 | No more pellets (display `MANQUE GRANULES`, fire going out while working) | Fill the hopper and empty the brazier |
 | 0x01 | Smoke probe | Check the probe and its connector |
 
-- Then **acknowledge the alarm on the stove**. On the X100 EVO, switching it off and on from Home Assistant does
-  not acknowledge an alarm in memory (code 9): tested on November 30.
+- Then **acknowledge the alarm**: on the stove, or with the [button of the notification](#acknowledge-button). On the
+  X100 EVO, switching the stove off and on from Home Assistant does not acknowledge an alarm in memory (code 9):
+  tested on November 30.
+- After a failed ignition, **empty the brazier before acknowledging**.
 - At ignition, the stove cannot tell "no more pellets" from "no flame". An empty hopper can therefore give a failed
   ignition (seen on November 30).
 - Any other code: the alert quotes the display text, when published. With neither cause nor text, it only gives the
@@ -47,6 +49,21 @@ The codes below were measured on an X100 EVO. The display texts are those of a s
   so: probably no more pellets.
 - A failed ignition ending in an alarm with a known cause sends **one** notification, the cause. The failure still
   counts among the attempts (see [Safety](Safety)).
+
+### Acknowledge button
+
+Since version 2.18.0, every alarm alert sent to a phone with the **Home Assistant mobile app** carries an
+**Acknowledge** button.
+
+> **Warning**: after a failed ignition, the brazier is full of pellets. Empty it **before** acknowledging.
+
+- It needs a [NovaLink board](NovaLink-board) whose recent firmware publishes the `Acknowledge alarm` button. Without
+  this button on the board, the notification stays plain.
+- Other `notify` entities get the message without the button.
+- This includes the "the fire had been weak" alert since 2.18.1.
+- The board only acknowledges in the alarm states (8, 9 or 10). When the alarm is already over, the button does
+  nothing; the logbook shows `Acknowledge from the notification: no alarm any more, nothing done`.
+- After a press, the logbook shows `Alarm acknowledged from the notification`.
 
 ## Open windows
 

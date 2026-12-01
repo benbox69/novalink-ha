@@ -44,6 +44,16 @@ présent seulement dans ce mode et avec l'entité *Niveau de puissance*). Le po�
 sont mémorisés ; en quittant Manuel, la puissance d'avant revient. Fenêtres, absence automatique, alertes et budget
 EEPROM s'appliquent toujours.
 
+**Réglage sur le poêle** (depuis la 2.17.2) : en Manuel, une puissance ou une consigne changée sur le panneau du poêle
+devient ton choix. Le thermostat l'affiche (*Puissance* ou cible), et NovaLink ne remet plus l'ancienne valeur.
+
+- Le journal indique `Power N set on the stove: kept in Manual` ou `Setpoint N °C set on the stove: kept in Manual`.
+- Tout changement que NovaLink n'a pas écrit lui-même compte, par exemple aussi un changement fait directement sur les
+  entités de la carte.
+- La consigne n'est reprise que **sans** [contact TERM](Contact-TERM). Avec TERM, la consigne du poêle appartient à
+  NovaLink ; la puissance est toujours reprise.
+- Un changement fait pendant que Home Assistant est arrêté ou redémarre n'est pas repris.
+
 ## Nuit silencieuse
 
 Option valable dans tous les modes sauf Manuel : la puissance est plafonnée (2 par défaut) entre le début de la nuit

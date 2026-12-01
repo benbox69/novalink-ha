@@ -38,8 +38,10 @@ Les codes ci-dessous ont été mesurés sur un X100 EVO.
 | 0x10 | Plus de granulés (écran `MANQUE GRANULES`, feu qui s'éteint en travail) | Remplir la trémie et vider le brasero |
 | 0x01 | Sonde des fumées | Vérifier la sonde et son connecteur |
 
-- Ensuite, **acquitter l'alarme sur le poêle**. Sur le X100 EVO, l'éteindre puis le rallumer depuis Home Assistant
-  n'acquitte pas une alarme en mémoire (code 9) : essai du 30 novembre.
+- Ensuite, **acquitter l'alarme** : sur le poêle, ou avec le [bouton de la notification](#bouton-acquitter). Sur le
+  X100 EVO, éteindre puis rallumer le poêle depuis Home Assistant n'acquitte pas une alarme en mémoire (code 9) :
+  essai du 30 novembre.
+- Après un échec d'allumage, **vider le brasero avant d'acquitter**.
 - À l'allumage, le poêle ne fait pas la différence entre « plus de granulés » et « la flamme n'a pas pris ». Une
   trémie vide peut donc donner un échec d'allumage (cas du 30 novembre).
 - Autre code : l'alerte cite le texte de l'écran, s'il est publié. Sans cause ni texte, elle donne seulement le code
@@ -48,6 +50,21 @@ Les codes ci-dessous ont été mesurés sur un X100 EVO.
   l'alerte le dit : probablement plus de granulés.
 - Un échec d'allumage qui finit en alarme avec une cause connue envoie **une seule** notification, celle de la
   cause. L'échec compte quand même dans les essais (voir [Sécurités](Securites)).
+
+### Bouton Acquitter
+
+Depuis la version 2.18.0, toute alerte d'alarme envoyée à un téléphone avec l'**application mobile Home Assistant** porte
+un bouton **Acquitter**.
+
+> **Attention** : après un échec d'allumage, le brasero est plein de granulés. Le vider **avant** d'acquitter.
+
+- Il faut une [carte NovaLink](Carte-NovaLink) dont le firmware récent publie le bouton `Acknowledge alarm`. Sans ce
+  bouton sur la carte, la notification reste simple.
+- Les autres entités `notify` reçoivent le message sans bouton.
+- C'est aussi le cas de l'alerte « le feu faiblissait » depuis la 2.18.1.
+- La carte n'acquitte que dans les états d'alarme (8, 9 ou 10). Si l'alarme est déjà terminée, le bouton ne fait
+  rien ; le journal indique `Acknowledge from the notification: no alarm any more, nothing done`.
+- Après un appui, le journal indique `Alarm acknowledged from the notification`.
 
 ## Fenêtres ouvertes
 
