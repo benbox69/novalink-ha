@@ -1,7 +1,8 @@
 # Carte NovaLink
 
 NovaLink ne parle qu'aux **entités Home Assistant**. N'importe quel firmware qui les publie convient. Avec la carte
-NovaLink, les entités sont trouvées automatiquement au premier réglage.
+NovaLink, les entités sont trouvées automatiquement au premier réglage. Pour un autre montage, voir
+[Sans carte NovaLink](Sans-carte-NovaLink).
 
 ## Entités lues ou écrites
 

@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [Modes](Modes)
+- [Planning détaillé](Planning)
 - [Sonde de pièce](Sonde-de-piece)
 - [Puissance adaptative](Puissance-adaptative)
 - [Préchauffage](Prechauffage)
@@ -12,4 +13,5 @@
 - [Alertes, fenêtres, granulés, entretien](Alertes-fenetres-granules-entretien)
 - [Entités et attributs](Entites-et-attributs)
 - [Carte NovaLink](Carte-NovaLink)
+- [Sans carte NovaLink](Sans-carte-NovaLink)
 - [Dépannage](Depannage)

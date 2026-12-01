@@ -69,6 +69,7 @@ Used only when a *Thermostat demand* is set.
 |---|---|---|
 | Day starts at | 07:00 | End of the Auto night and of the quiet night |
 | Night starts at | 22:30 | |
+| Day schedule | none | Optional: replaces both times with a [schedule](Schedule) |
 | Pre-heat | yes | See [Pre-heat](Pre-heat) |
 | Maximum pre-heat | 120 min | Never earlier than this before the day starts |
 | Pre-heat strategy | Fast | Slow, Medium or Fast: starting power, hence starting time |
@@ -114,6 +115,7 @@ The alerts and the stock in kg need a [level sensor](Alerts-windows-pellets-main
 | Hopper capacity | 15 kg | Pellets in the full hopper: turns the level into kg |
 | Low level alert | 20 % | Alert when the hopper goes down to this level |
 | Night alert | no | In Auto, at night start, alert when the hopper will not last until the morning |
+| Energy of a kg of pellets | 4.8 kWh/kg | For the [Pellets: energy](Alerts-windows-pellets-maintenance#pellet-energy) sensor |
 
 ## Maintenance
 

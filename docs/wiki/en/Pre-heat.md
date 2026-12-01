@@ -53,6 +53,9 @@ and the quiet night still caps it.
 
 ## During the pre-heat
 
+Since version 2.19.0, a pre-heat that begins on a stove **already burning** for the night takes its planned power at
+once, when the current power is lower.
+
 As long as the day target is not reached, after each *delay between two changes*, NovaLink goes one level up when the
 room is going to be late. It does not go down (except to respect the maximum power). No increase within 2 °C of the
 maximum temperature.
@@ -92,6 +95,9 @@ room gained less than 0.8 °C (or when the measure lasts less than 15 min).
 
 The thermostat shows the correction (`preheat_correction`, 1 without any measure) and the number of pre-heats
 measured (`preheats_measured`). `preheat_rate` already includes the correction.
+
+Since version 2.19.0, a pre-heat that did not run at its planned power is not measured either; the logbook shows
+`Pre-heat not measured (power N instead of M)`.
 
 ### Real example (November 26)
 

@@ -47,7 +47,8 @@ Ensuite : *Paramètres → Appareils et services → Ajouter une intégration �
 ## Premier réglage (deux écrans)
 
 1. **Entités du poêle.** Si une carte NovaLink est présente, les quatre entités sont déjà remplies. On peut aussi
-   donner un nom au poêle (nom de l'appareil et de ses entités).
+   donner un nom au poêle (nom de l'appareil et de ses entités). Autre montage : voir
+   [Sans carte NovaLink](Sans-carte-NovaLink).
 2. **Premier mode, cibles et horaires.** Le premier mode s'applique **dès la validation** : NovaLink peut allumer ou
    éteindre le poêle tout de suite. Avec *Arrêt*, NovaLink n'allume jamais le poêle, mais il **l'éteint** s'il est en
    travail ou en veille.

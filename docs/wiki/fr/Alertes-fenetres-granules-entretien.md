@@ -66,6 +66,38 @@ un bouton **Acquitter**.
   rien ; le journal indique `Acknowledge from the notification: no alarm any more, nothing done`.
 - Après un appui, le journal indique `Alarm acknowledged from the notification`.
 
+### Capteurs d'alerte et évènement
+
+Depuis la version 2.19.0, pour tes tableaux de bord et tes automatisations, sans changer les notifications :
+
+| Capteur binaire | Allumé quand |
+|---|---|
+| Alarme du poêle | Code d'état 8, 9 ou 10. Attributs : `code`, `cause` (`no_ignition`, `no_pellets`, `smoke_probe` ou vide), `display` |
+| Granulés : niveau bas | L'alerte de niveau bas est active (existe seulement avec un capteur de niveau) |
+| Entretien à faire | Nettoyage ou révision à faire |
+| Poêle injoignable | L'alerte *injoignable* ou *état inconnu* est active : après 15 min, thermostat en marche. Les coupures courtes sont ignorées |
+
+Chaque alerte envoie aussi l'évènement `novalink_alert`, **même sans entité `notify` choisie** :
+
+| Donnée | Contenu |
+|---|---|
+| `entry_id`, `name` | Le poêle |
+| `type` | L'alerte : `alarm`, `ignition_failed`, `ignition_blocked`, `unreachable`, `reachable`, `low_level`, `too_hot`, … |
+| `text` | La variante du message, par exemple `alarm_no_pellets` ; sinon la même valeur que `type` |
+| `title`, `message` | Le titre et le texte de la notification |
+
+Exemple de déclencheur, pour les alarmes seulement :
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: novalink_alert
+    event_data:
+      type: alarm
+```
+
+Le message est alors dans `{{ trigger.event.data.message }}`.
+
 ## Fenêtres ouvertes
 
 Choisir les capteurs d'ouverture dans *Configurer → Fenêtres ouvertes*. Une fenêtre ouverte depuis le *délai
@@ -126,6 +158,21 @@ La consommation utilisée pour la puissance du moment est :
 1. celle apprise pour cette puissance ;
 2. sinon, une estimation à partir de la puissance mesurée la plus proche ;
 3. sans aucune mesure, ou sans capteur de niveau : 0,6 / 0,9 / 1,2 / 1,5 / 1,8 kg/h pour les puissances 1 à 5.
+
+### Énergie des granulés
+
+Depuis la version 2.19.0, deux capteurs comptent sans jamais repartir à zéro :
+
+- *Granulés : brûlés (total)*, en kg ;
+- *Granulés : énergie*, en kWh : le total en kg × l'*énergie d'un kg de granulés* (*Configurer → Granulés*,
+  4,8 kWh/kg par défaut, valeur approchée pour des granulés EN plus A1).
+
+L'énergie est celle contenue dans les granulés, pas la chaleur reçue par la pièce. C'est une **estimation** : elle
+vient des kg brûlés calculés ci-dessus. Le capteur convient au tableau *Énergie* de Home Assistant (avec le gaz, ou
+une autre source).
+
+> Régler la valeur en kWh/kg **dès le début**. La changer recalcule tout le total : les statistiques font alors un
+> saut, ou prennent une baisse pour une remise à zéro.
 
 ### Alertes sur les granulés
 

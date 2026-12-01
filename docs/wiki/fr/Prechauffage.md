@@ -53,6 +53,9 @@ choisit pas la puissance, et la nuit silencieuse la plafonne toujours.
 
 ## Pendant le préchauffage
 
+Depuis la version 2.19.0, un préchauffage qui commence sur un poêle **déjà allumé** pour la nuit passe tout de suite à
+la puissance prévue, si la puissance en cours est plus basse.
+
 Tant que la cible du jour n'est pas atteinte, après chaque *délai entre deux changements*, NovaLink monte d'un niveau
 si la pièce va être en retard. Il ne descend pas (sauf pour respecter la puissance maximale). Pas de hausse à moins
 de 2 °C de la température maximale.
@@ -88,6 +91,9 @@ version 2.15.0, NovaLink mesure donc aussi chaque préchauffage :
 - la médiane des 6 derniers rapports corrige la montée attendue des préchauffages suivants, donc leur heure de
   départ ;
 - chaque rapport est limité entre 0,5 et 2.
+
+Depuis la version 2.19.0, un préchauffage qui n'a pas chauffé à la puissance prévue n'est pas mesuré non plus ; le
+journal indique `Pre-heat not measured (power N instead of M)`.
 
 Un préchauffage n'est pas mesuré si le mode change, si NovaLink est mis à l'arrêt ou si une fenêtre s'ouvre pendant
 ce temps, ni si la pièce a gagné moins de 0,8 °C (ou si la mesure dure moins de 15 min).

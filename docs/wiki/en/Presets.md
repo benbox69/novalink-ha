@@ -19,6 +19,8 @@ Like Eco, with a **day** target and a **night** target. When the night starts, t
 stops at the night threshold. Before the day, the [pre-heat](Pre-heat) starts early enough to reach the day target
 on time.
 
+For different hours depending on the day, see the [detailed schedule](Schedule).
+
 ## Away
 
 Like Eco, with a low target (14 °C by default).

@@ -3,6 +3,8 @@
 NovaLink only talks to **Home Assistant entities**. Any firmware that publishes them will do. With the NovaLink board,
 the entities are found automatically at the first setup.
 
+For another setup, see [Without a NovaLink board](Without-NovaLink-board).
+
 ## Entities read or written
 
 | Role | Name looked for | Required |

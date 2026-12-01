@@ -69,6 +69,7 @@ Utilisé seulement si une *Demande de chauffe* est renseignée.
 |---|---|---|
 | Début du jour | 07:00 | Fin de la nuit Auto et de la nuit silencieuse |
 | Début de la nuit | 22:30 | |
+| Planning du jour | aucun | Facultatif : remplace les deux heures par un [planning](Planning) |
 | Préchauffage | oui | Voir [Préchauffage](Prechauffage) |
 | Préchauffage maximum | 120 min | Jamais plus tôt que ce délai avant le début du jour |
 | Stratégie de préchauffage | Rapide | Lent, Moyen ou Rapide : puissance de départ, donc heure de départ |
@@ -114,6 +115,7 @@ Les alertes et le stock en kg demandent un [capteur de niveau](Alertes-fenetres-
 | Capacité du réservoir | 15 kg | Granulés dans le réservoir plein : convertit le niveau en kg |
 | Alerte niveau bas | 20 % | Alerte quand le réservoir descend à ce niveau |
 | Alerte de nuit | non | En Auto, au début de la nuit, alerte si le réservoir ne suffira pas jusqu'au matin |
+| Énergie d'un kg de granulés | 4,8 kWh/kg | Pour le capteur [Granulés : énergie](Alertes-fenetres-granules-entretien#énergie-des-granulés) |
 
 ## Entretien
 

@@ -20,6 +20,8 @@ Comme Éco, avec une cible de **jour** et une cible de **nuit**. Au passage à l
 s'arrête au seuil de nuit. Avant le jour, le [préchauffage](Prechauffage) démarre assez tôt pour être à la cible
 du jour à l'heure.
 
+Pour des horaires différents selon les jours, voir le [planning détaillé](Planning).
+
 ## Absence
 
 Comme Éco, avec une cible basse (14 °C par défaut).

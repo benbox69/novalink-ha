@@ -23,6 +23,7 @@ Il remplace le thermostat interne du poêle par un vrai thermostat :
 | [Installation](Installation) | Ce qu'il faut, installer, premier réglage |
 | [Configuration](Configuration) | Tous les réglages, avec leur valeur par défaut |
 | [Modes](Modes) | Confort, Éco, Auto, Absence, Boost, Manuel, nuit silencieuse, bouton « Arrêter ce cycle » |
+| [Planning détaillé](Planning) | Des horaires différents selon les jours : aide Planning ou Scheduler |
 | [Sonde de pièce](Sonde-de-piece) | Réguler sur un thermomètre de la pièce plutôt que sur la sonde du poêle |
 | [Puissance adaptative](Puissance-adaptative) | Comment la puissance est choisie et ce que NovaLink apprend |
 | [Préchauffage](Prechauffage) | Avoir la bonne température à l'heure du réveil |
@@ -31,6 +32,7 @@ Il remplace le thermostat interne du poêle par un vrai thermostat :
 | [Alertes, fenêtres, granulés, entretien](Alertes-fenetres-granules-entretien) | Notifications et suivi |
 | [Entités et attributs](Entites-et-attributs) | Ce que NovaLink crée dans Home Assistant |
 | [Carte NovaLink](Carte-NovaLink) | Ce que la carte publie et le battement NovaLink |
+| [Sans carte NovaLink](Sans-carte-NovaLink) | Un montage ESPHome `micronova` : ce qui marche et ce qui manque |
 | [Dépannage](Depannage) | Questions fréquentes, où regarder quand quelque chose surprend |
 
 ## En bref : comment ça marche

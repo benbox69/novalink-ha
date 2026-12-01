@@ -65,6 +65,38 @@ Since version 2.18.0, every alarm alert sent to a phone with the **Home Assistan
   nothing; the logbook shows `Acknowledge from the notification: no alarm any more, nothing done`.
 - After a press, the logbook shows `Alarm acknowledged from the notification`.
 
+### Problem sensors and event
+
+Since version 2.19.0, for your dashboards and automations, with notifications unchanged:
+
+| Binary sensor | On when |
+|---|---|
+| Stove alarm | State code 8, 9 or 10. Attributes: `code`, `cause` (`no_ignition`, `no_pellets`, `smoke_probe` or empty), `display` |
+| Pellets: low level | The low level alert is active (only exists with a level sensor) |
+| Maintenance due | Cleaning or service due |
+| Stove unreachable | The *unreachable* or *unknown state* alert is active: after 15 min, with the thermostat on. Short losses are ignored |
+
+Every alert also fires the `novalink_alert` event, **even with no `notify` entity selected**:
+
+| Data | Content |
+|---|---|
+| `entry_id`, `name` | The stove |
+| `type` | The alert: `alarm`, `ignition_failed`, `ignition_blocked`, `unreachable`, `reachable`, `low_level`, `too_hot`, … |
+| `text` | The message variant, for instance `alarm_no_pellets`; otherwise the same value as `type` |
+| `title`, `message` | Title and text of the notification |
+
+Trigger example, for alarms only:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: novalink_alert
+    event_data:
+      type: alarm
+```
+
+The message is then in `{{ trigger.event.data.message }}`.
+
 ## Open windows
 
 Choose the opening sensors in *Configure → Open windows*. A window open for the *opening delay* (2 min) pauses the
@@ -124,6 +156,20 @@ The consumption used for the present power is:
 1. the one learnt for this power;
 2. otherwise, an estimate from the nearest measured power;
 3. without any measure, or without a level sensor: 0.6 / 0.9 / 1.2 / 1.5 / 1.8 kg/h for powers 1 to 5.
+
+### Pellet energy
+
+Since version 2.19.0, two sensors count without ever going back to zero:
+
+- *Pellets burnt (total)*, in kg;
+- *Pellets: energy*, in kWh: the total in kg × the *energy of a kg of pellets* (*Configure → Pellets*, 4.8 kWh/kg by
+  default, an approximate value for EN plus A1 pellets).
+
+This is the energy contained in the pellets, not the heat the room receives. It is an **estimate**: it comes from the
+burnt kg computed above. The sensor suits the *Energy* dashboard of Home Assistant (with gas, or another source).
+
+> Set the kWh/kg value **from the start**. Changing it recomputes the whole total: the statistics then jump, or take a
+> drop for a reset.
 
 ### Pellet alerts
 

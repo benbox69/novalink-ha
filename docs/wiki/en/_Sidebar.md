@@ -4,6 +4,7 @@
 - [Installation](Install)
 - [Settings](Settings)
 - [Presets](Presets)
+- [Detailed schedule](Schedule)
 - [Room sensor](Room-sensor)
 - [Adaptive power](Adaptive-power)
 - [Pre-heat](Pre-heat)
@@ -12,4 +13,5 @@
 - [Alerts, windows, pellets, maintenance](Alerts-windows-pellets-maintenance)
 - [Entities and attributes](Entities-and-attributes)
 - [NovaLink board](NovaLink-board)
+- [Without a NovaLink board](Without-NovaLink-board)
 - [Troubleshooting](Troubleshooting)

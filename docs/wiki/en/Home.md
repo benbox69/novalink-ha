@@ -22,6 +22,7 @@ It replaces the internal thermostat of the stove with a real thermostat:
 | [Installation](Install) | What you need, install, first setup |
 | [Settings](Settings) | Every setting, with its default |
 | [Presets](Presets) | Comfort, Eco, Auto, Away, Boost, Manual, quiet night, *Stop this heating* button |
+| [Detailed schedule](Schedule) | Different hours depending on the day: Schedule helper or Scheduler |
 | [Room sensor](Room-sensor) | Regulate on a thermometer of the room rather than on the stove probe |
 | [Adaptive power](Adaptive-power) | How the power is chosen and what NovaLink learns |
 | [Pre-heat](Pre-heat) | The right temperature at wake-up time |
@@ -30,6 +31,7 @@ It replaces the internal thermostat of the stove with a real thermostat:
 | [Alerts, windows, pellets, maintenance](Alerts-windows-pellets-maintenance) | Notifications and follow-up |
 | [Entities and attributes](Entities-and-attributes) | What NovaLink creates in Home Assistant |
 | [NovaLink board](NovaLink-board) | What the board publishes, and the NovaLink heartbeat |
+| [Without a NovaLink board](Without-NovaLink-board) | An ESPHome `micronova` setup: what works and what is missing |
 | [Troubleshooting](Troubleshooting) | Common questions, where to look when something is surprising |
 
 ## How it works

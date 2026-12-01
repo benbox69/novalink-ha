@@ -48,6 +48,7 @@ Then: *Settings → Devices & services → Add integration → NovaLink*.
 
 1. **Stove entities.** With a NovaLink board, the four entities are already filled in. You can also give the stove a
    name (name of the device and of its entities).
+   For another setup, see [Without a NovaLink board](Without-NovaLink-board).
 2. **First mode, targets and hours.** The first mode applies **as soon as you confirm**: NovaLink may light or stop
    the stove at once. With *Off*, NovaLink never lights the stove, but it **stops** it if it is in work or standby.
 

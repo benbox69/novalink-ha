@@ -15,6 +15,15 @@
 | Diagnostic | Vitesse de chauffe | Montée moyenne de cycles entiers (°C/h) |
 | Diagnostic | Entretien : depuis le nettoyage / depuis la révision | Heures de combustion |
 | Diagnostic | Mémoire du poêle : écritures aujourd'hui | Écritures EEPROM du jour |
+| Capteur binaire | Alarme du poêle | Allumé pendant une alarme ; attributs `code`, `cause`, `display` |
+| Capteur binaire | Granulés : niveau bas | Avec un capteur de niveau ; attributs `level_percent`, `stock_kg` |
+| Diagnostic | Entretien à faire | Nettoyage ou révision à faire ; attributs `cleaning_due`, `service_due` |
+| Diagnostic | Poêle injoignable | Poêle injoignable ou état inconnu, après 15 min |
+| Capteur | Granulés : énergie | kWh des granulés brûlés, jamais remis à zéro ; attribut `kwh_per_kg` |
+| Diagnostic | Granulés : brûlés (total) | kg brûlés, jamais remis à zéro |
+
+Les capteurs binaires sont expliqués dans [Alertes](Alertes-fenetres-granules-entretien#capteurs-dalerte-et-évènement),
+l'énergie dans [Granulés](Alertes-fenetres-granules-entretien#énergie-des-granulés).
 
 ## Attributs du thermostat
 
@@ -30,6 +39,7 @@
 | `ignitions_today` | Allumages du jour |
 | `period` / `period_until` | Jour, nuit ou préchauffage, et jusqu'à quand |
 | `day_start` / `night_start` | Horaires |
+| `day_schedule` | Entité de [planning](Planning) choisie, s'il y en a une |
 | `preheat_start` / `preheat_until` | Départ prévu du préchauffage / préchauffage en cours jusqu'à |
 | `preheat_strategy`, `preheat_power`, `preheat_max_power`, `preheat_rate` | Plan du préchauffage |
 | `preheat_correction` / `preheats_measured` | [Correction](Prechauffage) d'après les préchauffages mesurés / leur nombre (6 au maximum) |

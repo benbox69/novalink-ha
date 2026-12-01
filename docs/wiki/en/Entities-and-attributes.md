@@ -15,6 +15,15 @@
 | Diagnostic | Heating rate | Average rise of whole cycles (°C/h) |
 | Diagnostic | Maintenance: since cleaning / since service | Burning hours |
 | Diagnostic | Stove memory: writes today | EEPROM writes of the day |
+| Binary sensor | Stove alarm | On during an alarm; attributes `code`, `cause`, `display` |
+| Binary sensor | Pellets: low level | With a level sensor; attributes `level_percent`, `stock_kg` |
+| Diagnostic | Maintenance due | Cleaning or service due; attributes `cleaning_due`, `service_due` |
+| Diagnostic | Stove unreachable | Stove unreachable or in an unknown state, after 15 min |
+| Sensor | Pellets: energy | kWh of the pellets burnt, never reset; attribute `kwh_per_kg` |
+| Diagnostic | Pellets burnt (total) | kg burnt, never reset |
+
+The binary sensors are described in [Alerts](Alerts-windows-pellets-maintenance#problem-sensors-and-event), the energy
+in [Pellets](Alerts-windows-pellets-maintenance#pellet-energy).
 
 ## Thermostat attributes
 
@@ -30,6 +39,7 @@
 | `ignitions_today` | Ignitions of the day |
 | `period` / `period_until` | Day, night or pre-heat, and until when |
 | `day_start` / `night_start` | Hours |
+| `day_schedule` | The [schedule](Schedule) entity in use, if any |
 | `preheat_start` / `preheat_until` | Foreseen start of the pre-heat / pre-heat running until |
 | `preheat_strategy`, `preheat_power`, `preheat_max_power`, `preheat_rate` | Plan of the pre-heat |
 | `preheat_correction` / `preheats_measured` | [Correction](Pre-heat) from the measured pre-heats / their number (6 at most) |
