@@ -90,20 +90,14 @@ class AlertingMixin:
         if code in ALARMS:
             cause, display = self.alarm_cause()
             weak = self._weak_seen
-            if (
-                cause in (None, "no_pellets")
-                and weak is not None
-                and now - weak[1] <= timedelta(minutes=WEAK_FIRE_MEMORY)
-            ):
-                since = dt_util.as_local(weak[0]).strftime("%H:%M")
-                self._alert("alarm", text="alarm_weak_fire", code=code, since=since)
             ack = ("acknowledge",) if self.board_entity(BOARD_ACKNOWLEDGE, "button") else ()
             if (
                 cause in (None, "no_pellets")
                 and weak is not None
                 and now - weak[1] <= timedelta(minutes=WEAK_FIRE_MEMORY)
             ):
-                pass  # sent above
+                since = dt_util.as_local(weak[0]).strftime("%H:%M")
+                self._alert("alarm", text="alarm_weak_fire", actions=ack, code=code, since=since)
             elif cause is not None:
                 self._alert("alarm", text=f"alarm_{cause}", actions=ack, code=code, display=display or "")
             elif display:
