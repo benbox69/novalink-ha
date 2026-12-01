@@ -202,6 +202,7 @@
             "data": {
               "day_start": "Début du jour",
               "night_start": "Début de la nuit",
+              "day_schedule": "Planning du jour (facultatif)",
               "preheat": "Préchauffage",
               "preheat_max": "Préchauffage maximum",
               "preheat_strategy": "Stratégie de préchauffage"
@@ -209,6 +210,7 @@
             "data_description": {
               "day_start": "Termine aussi la nuit silencieuse.",
               "night_start": "Commence aussi la nuit silencieuse.",
+              "day_schedule": "Une aide Planning, ou un planning de Scheduler : allumé (dans un créneau) = jour. Il remplace le début du jour et de la nuit, avec un planning différent chaque jour. Éteint ou indisponible : retour aux heures ci-dessus.",
               "preheat": "Démarre assez tôt pour atteindre la cible du jour à l'heure du jour, d'après ce qui a été appris du poêle et de la maison.",
               "preheat_max": "Le préchauffage ne commence jamais plus tôt que ce délai avant le début du jour.",
               "preheat_strategy": "Puissance de départ du préchauffage, donc son heure : lent = la plus petite, moyen = un cran de plus, rapide = deux crans de plus. Après chaque délai entre deux changements, un cran de plus si la pièce est en retard, deux au maximum. Cible atteinte avant l'heure : retour à la puissance préférée. Remplace la nuit silencieuse."
@@ -272,12 +274,14 @@
             "data": {
               "hopper_capacity": "Capacité du réservoir",
               "low_level": "Alerte niveau bas",
-              "night_pellet_alert": "Alerte de nuit"
+              "night_pellet_alert": "Alerte de nuit",
+              "pellet_energy": "Énergie d'un kg de granulés"
             },
             "data_description": {
               "hopper_capacity": "Granulés dans le réservoir plein : convertit le niveau en kg.",
               "low_level": "Alerte quand le réservoir descend à ce niveau.",
-              "night_pellet_alert": "Auto : au début de la nuit, alerte si le réservoir ne tiendra pas jusqu'à la fin de la préchauffe du matin (consommation de la nuit précédente, au moins la plus longue préchauffe, + 20 %)."
+              "night_pellet_alert": "Auto : au début de la nuit, alerte si le réservoir ne tiendra pas jusqu'à la fin de la préchauffe du matin (consommation de la nuit précédente, au moins la plus longue préchauffe, + 20 %).",
+              "pellet_energy": "kWh fournis par un kg de granulés (environ 4,8 pour l'EN plus A1) : convertit les granulés brûlés en énergie pour le tableau Énergie."
             },
             "description": "Avec une sonde de niveau : stock en kg et alertes."
           },
@@ -386,6 +390,12 @@
       "pellets_today": {
         "name": "Granulés : brûlés aujourd'hui"
       },
+      "pellets_total": {
+        "name": "Granulés : brûlés (total)"
+      },
+      "pellet_energy": {
+        "name": "Granulés : énergie"
+      },
       "hours_since_cleaning": {
         "name": "Entretien : depuis le nettoyage"
       },
@@ -411,6 +421,20 @@
       },
       "hopper_empty": {
         "name": "Granulés : réservoir vide"
+      }
+    },
+    "binary_sensor": {
+      "stove_alarm": {
+        "name": "Alarme du poêle"
+      },
+      "low_pellets": {
+        "name": "Granulés : niveau bas"
+      },
+      "maintenance_due": {
+        "name": "Entretien à faire"
+      },
+      "stove_unreachable": {
+        "name": "Poêle injoignable"
       }
     }
   }

@@ -9,7 +9,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .controller import StoveController
 
-PLATFORMS = [Platform.BUTTON, Platform.CLIMATE, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CLIMATE, Platform.SENSOR]
 
 # Entities of former versions
 REMOVED = ("pellet_stock", "add_bag")

@@ -20,6 +20,7 @@ from ..const import (
     BRAZIER_CLEANING,
     CONF_TEMPERATURE,
     DOMAIN,
+    EVENT_ALERT,
     HYSTERESIS_PRESETS,
     O_CLEANING_HOURS,
     O_FROZEN,
@@ -132,6 +133,18 @@ class AlertingMixin:
         if len(self.hass.config_entries.async_entries(DOMAIN)) > 1:
             title = f"{title} ({self.name})"  # which stove
         self._log(f"Alert: {title} – {body}")
+        # For automations: every alert, whatever the notify entities
+        self.hass.bus.async_fire(
+            EVENT_ALERT,
+            {
+                "entry_id": self.entry.entry_id,
+                "name": self.name,
+                "type": key,
+                "text": text or key,
+                "title": title,
+                "message": body,
+            },
+        )
         buttons = [
             {
                 "action": f"{ACTION_ACKNOWLEDGE}_{self.entry.entry_id}",

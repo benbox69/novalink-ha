@@ -202,6 +202,7 @@
             "data": {
               "day_start": "Day starts at",
               "night_start": "Night starts at",
+              "day_schedule": "Day schedule (optional)",
               "preheat": "Pre-heat",
               "preheat_max": "Maximum pre-heat",
               "preheat_strategy": "Pre-heat strategy"
@@ -209,6 +210,7 @@
             "data_description": {
               "day_start": "Also ends the quiet night.",
               "night_start": "Also starts the quiet night.",
+              "day_schedule": "A schedule helper, or a Scheduler switch: on (in a time slot) = day. It replaces the day and night start, a different planning each day. Turned off or unavailable: back to the times above.",
               "preheat": "Starts early enough to reach the day target when day starts, using what was learnt of the stove and the house.",
               "preheat_max": "Pre-heat never starts earlier than this before day start.",
               "preheat_strategy": "Power the pre-heat starts with, hence how early: slow = the lowest power, medium = one more, fast = two more. After each delay between two changes, one level up if the room is late, two at most. Target reached before the day: back to the preferred power. Replaces the quiet night."
@@ -272,12 +274,14 @@
             "data": {
               "hopper_capacity": "Hopper capacity",
               "low_level": "Low level alert",
-              "night_pellet_alert": "Night alert"
+              "night_pellet_alert": "Night alert",
+              "pellet_energy": "Energy of a kg of pellets"
             },
             "data_description": {
               "hopper_capacity": "Pellets in the full hopper: turns the level into kg.",
               "low_level": "Alert when the hopper reaches this level.",
-              "night_pellet_alert": "Auto: at night start, alert when the hopper will not last until the end of the morning pre-heat (last night's consumption, at least the longest pre-heat, + 20 %)."
+              "night_pellet_alert": "Auto: at night start, alert when the hopper will not last until the end of the morning pre-heat (last night's consumption, at least the longest pre-heat, + 20 %).",
+              "pellet_energy": "kWh given by a kg of pellets (about 4.8 for EN plus A1): turns the pellets burnt into energy for the energy dashboard."
             },
             "description": "With a pellet level sensor: stock in kg and alerts."
           },
@@ -386,6 +390,12 @@
       "pellets_today": {
         "name": "Pellets burnt today"
       },
+      "pellets_total": {
+        "name": "Pellets burnt (total)"
+      },
+      "pellet_energy": {
+        "name": "Pellets: energy"
+      },
       "hours_since_cleaning": {
         "name": "Maintenance: since cleaning"
       },
@@ -411,6 +421,20 @@
       },
       "hopper_empty": {
         "name": "Pellets: hopper empty"
+      }
+    },
+    "binary_sensor": {
+      "stove_alarm": {
+        "name": "Stove alarm"
+      },
+      "low_pellets": {
+        "name": "Pellets: low level"
+      },
+      "maintenance_due": {
+        "name": "Maintenance due"
+      },
+      "stove_unreachable": {
+        "name": "Stove unreachable"
       }
     }
   }

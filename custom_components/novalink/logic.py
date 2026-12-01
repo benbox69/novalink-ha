@@ -100,6 +100,50 @@ def next_occurrence(now: datetime, at: time) -> datetime:
     return candidate
 
 
+@dataclass
+class Planning:
+    """Day and night in Auto: now, and the next changes."""
+
+    night: bool
+    day_at: datetime  # next start of the day
+    night_at: datetime  # next start of the night
+
+
+def fixed_planning(now: datetime, options: dict) -> Planning:
+    """From the day start and night start of the settings."""
+    day_start, night_start = parse_time(options[O_DAY_START]), parse_time(options[O_NIGHT_START])
+    return Planning(
+        is_night(now, day_start, night_start), next_occurrence(now, day_start), next_occurrence(now, night_start)
+    )
+
+
+def entity_planning(now: datetime, options: dict, domain: str, state: str, attributes: dict) -> Planning | None:
+    """From a day schedule: a `schedule` helper (on = day, `next_event`) or a Scheduler switch
+    (`current_slot` = in a time slot = day, `next_trigger` = end of the slot or start of the next one).
+    None when it cannot say (unavailable, Scheduler turned off): the fixed times apply."""
+    fixed = fixed_planning(now, options)
+    if domain == "schedule":
+        if state not in ("on", "off"):
+            return None
+        day, change = state == "on", attributes.get("next_event")
+    elif domain == "switch" and "current_slot" in attributes:
+        if state in ("off", "unavailable", "unknown"):
+            return None
+        day, change = attributes.get("current_slot") is not None, attributes.get("next_trigger")
+    else:
+        return None
+    if isinstance(change, str):
+        try:
+            change = datetime.fromisoformat(change)
+        except ValueError:
+            change = None
+    if not isinstance(change, datetime) or change.tzinfo is None or change <= now:
+        change = None
+    if day:
+        return Planning(False, fixed.day_at, change or fixed.night_at)
+    return Planning(True, change or fixed.day_at, fixed.night_at)
+
+
 def hysteresis_setpoint(options: dict, margin: float = 0) -> int:
     """Stove setpoint used when NovaLink decides itself.
 
@@ -146,6 +190,7 @@ class Inputs:
     stop_cycle: bool = False  # the user ends this heating, the preset stays
     cut_ignition: bool = False  # turned off by the user while it lights
     ignition_blocked: bool = False  # too many failed ignitions: wait for the user
+    planning: Planning | None = None  # day and night from a schedule entity; None: the fixed times
 
 
 @dataclass
@@ -191,14 +236,14 @@ def preheat_levels(strategy: str, low: int, maximum: int) -> tuple[int, int]:
 def auto_target(i: Inputs) -> tuple[float, str, datetime | None]:
     """Auto target: (target, period, end of the running pre-heat)."""
     o = i.options
-    day_start, night_start = parse_time(o[O_DAY_START]), parse_time(o[O_NIGHT_START])
-    if not is_night(i.now, day_start, night_start):
+    p = i.planning or fixed_planning(i.now, o)
+    if not p.night:
         return o[O_DAY_TARGET], "day", None
     # A pre-heat already started for this morning is held until day starts, otherwise the
     # target would fall back to night as soon as the room warms up.
     if i.preheat_until is not None and i.now < i.preheat_until:
         return o[O_DAY_TARGET], "preheat", i.preheat_until
-    day = next_occurrence(i.now, day_start)
+    day = p.day_at
     lead = preheat_lead(i)
     if lead is not None and i.now >= day - timedelta(minutes=lead):
         return o[O_DAY_TARGET], "preheat", day
@@ -300,12 +345,11 @@ def _decide(i: Inputs) -> Decision:
 
     if i.preset == AUTO:
         d.target, d.period, d.preheat_until = auto_target(i)
-        d.period_until = d.preheat_until or next_occurrence(
-            i.now, parse_time(o[O_NIGHT_START if d.period == "day" else O_DAY_START])
-        )
+        p = i.planning or fixed_planning(i.now, o)
+        d.period_until = d.preheat_until or (p.night_at if d.period == "day" else p.day_at)
         d.status = {"day": "auto_day", "night": "auto_night"}.get(d.period, "preheat")
         if d.period == "night" and (lead := preheat_lead(i)) is not None:
-            d.preheat_start = next_occurrence(i.now, parse_time(o[O_DAY_START])) - timedelta(minutes=lead)
+            d.preheat_start = p.day_at - timedelta(minutes=lead)
     elif i.preset == ECO:
         d.target, d.status = o[O_ECO_TARGET], "eco"
     else:

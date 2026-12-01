@@ -12,6 +12,7 @@ from ..const import (
     ALARM_CAUSES,
     BOARD_ALARM_CODE,
     BOARD_DISPLAY_TEXT,
+    CONF_DAY_SCHEDULE,
     CONF_FALLBACK_TEMPERATURE,
     CONF_OUTDOOR,
     CONF_POWER,
@@ -30,6 +31,9 @@ from ..const import (
     ROOM_HOLD,
 )
 from ..logic import (
+    Planning,
+    entity_planning,
+    fixed_planning,
     parse_state,
 )
 from .util import float_state
@@ -144,6 +148,16 @@ class ReadingsMixin:
         if state is None or state.state in ("unavailable", "unknown", ""):
             return None
         return state.state
+
+    def planning(self, now: datetime) -> Planning:
+        """Day and night in Auto: from the day schedule entity when it can say, else the fixed times."""
+        entity_id = self.entity(CONF_DAY_SCHEDULE)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is not None:
+            p = entity_planning(now, self.options, state.domain, state.state, dict(state.attributes))
+            if p is not None:
+                return p
+        return fixed_planning(now, self.options)
 
     def alarm_cause(self) -> tuple[str | None, str | None]:
         """(cause key, text of the stove display) of an alarm, when the board publishes them."""

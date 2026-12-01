@@ -19,6 +19,7 @@ CONF_HEARTBEAT = "heartbeat"  # optional: number of the board, written every min
 CONF_OUTDOOR = "outdoor_temperature_sensor"  # optional: learns the heating rate vs outdoor
 CONF_SMOKE = "smoke_temperature_sensor"  # optional: a fire weaker than usual is noticed
 CONF_PELLET_LEVEL = "pellet_level_sensor"  # optional: distance (m) from the hopper lid to the pellets
+CONF_DAY_SCHEDULE = "day_schedule"  # optional: schedule helper or Scheduler switch, on = day (Auto)
 
 # Entities can be changed later in the options (a change reloads the entry)
 ENTITY_KEYS = (
@@ -34,6 +35,7 @@ ENTITY_KEYS = (
     CONF_SMOKE,
     CONF_HEARTBEAT,
     CONF_PELLET_LEVEL,
+    CONF_DAY_SCHEDULE,
 )
 REQUIRED_ENTITY_KEYS = (CONF_SWITCH, CONF_TEMPERATURE, CONF_STATE, CONF_SETPOINT)
 # Written or tracked for one stove: never shared by two entries
@@ -95,6 +97,7 @@ O_WINDOWS = "windows"  # window / door binary sensors (list)
 O_WINDOW_DELAY = "window_delay"  # minutes open before the pause
 O_NOTIFY = "notify_entities"  # notify entities for the alerts (list)
 O_HOPPER_KG = "hopper_capacity"  # kg of pellets in the full hopper
+O_PELLET_KWH = "pellet_energy"  # kWh given by a kg of pellets (energy dashboard)
 O_LOW_LEVEL = "low_level"  # % of the hopper: alert
 O_NIGHT_PELLETS = "night_pellet_alert"  # alert at night start when the pellets will not last
 O_CLEANING_HOURS = "cleaning_interval"  # burning hours between two cleanings
@@ -146,6 +149,7 @@ DEFAULT_OPTIONS: dict = {
     O_WINDOW_DELAY: 2,
     O_NOTIFY: [],
     O_HOPPER_KG: 15.0,
+    O_PELLET_KWH: 4.8,
     O_LOW_LEVEL: 20.0,
     O_NIGHT_PELLETS: False,
     O_CLEANING_HOURS: 30,
@@ -161,6 +165,7 @@ ALARM_CAUSES = {0x01: "smoke_probe", 0x08: "no_ignition", 0x10: "no_pellets"}
 BOARD_ALARM_CODE = ("alarm code", "code alarme")
 BOARD_DISPLAY_TEXT = ("display text", "texte afficheur")
 BOARD_ACKNOWLEDGE = ("acknowledge alarm", "acquitter l'alarme")  # button of the board (guarded: alarm states only)
+EVENT_ALERT = "novalink_alert"  # fired with every alert: entry_id, name, type, text, title, message
 ACTION_ACKNOWLEDGE = "NOVALINK_ACKNOWLEDGE"  # mobile app notification action, followed by the entry id
 BURNING = {3, 4, 5}  # fire present, work, brazier cleaning (maintenance hours)
 OFF = 0
@@ -224,6 +229,7 @@ STATE_CODES: dict[str, int] = {
     "off": 0,
     "start": 1,
     "pellets loading": 2,
+    "pellet loading": 2,
     "ignition": 3,
     "working": 4,
     "brazier cleaning": 5,

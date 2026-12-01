@@ -89,6 +89,7 @@ class StoveController(
         self._unsubs: list = []
         self._known_code: int | None = None
         self._alarm_since: datetime | None = None  # the stove went into an alarm (unknown after a restart)
+        self._day_seen: datetime | None = None  # last evaluation in the day, in Auto (whole nights)
         self._seen_power: int | None = None  # power level and stove setpoint last read, to see a change
         self._seen_setpoint: float | None = None  # made on the stove panel
         self._last_command: datetime | None = None
@@ -332,6 +333,7 @@ class StoveController(
                 probe_margin=self.options[O_PROBE_MARGIN] if self.on_room_sensor else 0,
                 hottest=self.hottest(),
                 burning_since=self.state["burning_since"],
+                planning=self.planning(now),
             )
             d = decide(inputs)
             override = self.state["override"]

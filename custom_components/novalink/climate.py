@@ -168,6 +168,8 @@ class NovaLinkClimate(NovaLinkEntity, ClimateEntity):
             attrs["power_rates"] = self.controller.power_rates()
             attrs["day_start"] = self.controller.options["day_start"]
             attrs["night_start"] = self.controller.options["night_start"]
+            if (schedule := self.controller.entity("day_schedule")) is not None:
+                attrs["day_schedule"] = schedule
             attrs["preheat_until"] = d.preheat_until
             attrs["preheat_start"] = d.preheat_start
             attrs["preheat_strategy"] = self.controller.options["preheat_strategy"]

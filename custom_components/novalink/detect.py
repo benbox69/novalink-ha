@@ -16,12 +16,16 @@ from .const import (
     EXCLUSIVE_ENTITY_KEYS,
 )
 
-# Entity names by order of preference: NovaLink firmwares, then French labels
+# Entity names by order of preference: NovaLink firmwares, the example of the ESPHome `micronova` component,
+# then French labels. The domain of the state: a sensor (code) or a text sensor (sensor domain too)
 NAMES: dict[str, tuple[str, tuple[str, ...]]] = {
-    CONF_SWITCH: ("switch", ("stove", "stove on/off", "poêle marche-arrêt")),
+    CONF_SWITCH: ("switch", ("stove", "stove on/off", "stove on-off switch", "poêle marche-arrêt")),
     CONF_TEMPERATURE: ("sensor", ("room temperature", "température ambiante")),
-    CONF_STATE: ("sensor", ("stove state (code)", "stove state", "état du poêle (code)", "état du poêle")),
-    CONF_SETPOINT: ("number", ("thermostat setpoint", "consigne thermostat")),
+    CONF_STATE: (
+        "sensor",
+        ("stove state (code)", "stove state", "stove status", "état du poêle (code)", "état du poêle"),
+    ),
+    CONF_SETPOINT: ("number", ("thermostat setpoint", "thermostat temperature", "consigne thermostat")),
 }
 
 

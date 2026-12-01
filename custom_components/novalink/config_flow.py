@@ -19,6 +19,7 @@ from homeassistant.helpers import selector
 from .const import (
     AUTO,
     COMFORT,
+    CONF_DAY_SCHEDULE,
     CONF_FALLBACK_TEMPERATURE,
     CONF_HEARTBEAT,
     CONF_INITIAL_PRESET,
@@ -67,6 +68,7 @@ from .const import (
     O_NIGHT_START,
     O_NIGHT_TARGET,
     O_NOTIFY,
+    O_PELLET_KWH,
     O_POWER_STEP,
     O_PREFERRED_POWER,
     O_PREHEAT,
@@ -136,6 +138,7 @@ SECTIONS: dict[str, list[tuple[str, Any]]] = {
     "schedule": [
         (O_DAY_START, selector.TimeSelector()),
         (O_NIGHT_START, selector.TimeSelector()),
+        (CONF_DAY_SCHEDULE, _entity(["schedule", "switch"])),
         (O_PREHEAT, selector.BooleanSelector()),
         (O_PREHEAT_MAX, _number(0, 720, 15, "min")),
         (
@@ -183,6 +186,7 @@ SECTIONS: dict[str, list[tuple[str, Any]]] = {
     ],
     "pellets": [
         (O_HOPPER_KG, _number(1, 200, 0.5, "kg")),
+        (O_PELLET_KWH, _number(3, 6, 0.1, "kWh/kg")),
         (O_LOW_LEVEL, _number(0, 90, 5, "%")),
         (O_NIGHT_PELLETS, selector.BooleanSelector()),
     ],

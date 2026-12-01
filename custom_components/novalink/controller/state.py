@@ -49,6 +49,7 @@ INITIAL_STATE: dict[str, Any] = {
     "pellets_total": 0.0,
     "night_from": None,  # Auto: night being counted since (None: day)
     "night_kg": 0.0,  # pellets burnt since then
+    "night_whole": False,  # the night start was seen: a whole night is being counted
     "last_night_kg": None,  # pellets burnt during the last whole night
     "hopper_full": None,  # distance to the pellets when full / empty (m); None: default
     "hopper_empty": None,

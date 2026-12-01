@@ -40,6 +40,12 @@
       "pellets_today": {
         "default": "mdi:grain"
       },
+      "pellets_total": {
+        "default": "mdi:grain"
+      },
+      "pellet_energy": {
+        "default": "mdi:fire"
+      },
       "hours_since_cleaning": {
         "default": "mdi:broom"
       },
@@ -65,6 +71,20 @@
       },
       "hopper_empty": {
         "default": "mdi:storage-tank-outline"
+      }
+    },
+    "binary_sensor": {
+      "stove_alarm": {
+        "default": "mdi:alert"
+      },
+      "low_pellets": {
+        "default": "mdi:grain"
+      },
+      "maintenance_due": {
+        "default": "mdi:wrench-clock"
+      },
+      "stove_unreachable": {
+        "default": "mdi:lan-disconnect"
       }
     }
   }

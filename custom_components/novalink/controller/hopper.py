@@ -13,17 +13,11 @@ from ..const import (
     BURNING,
     CONF_PELLET_LEVEL,
     DOMAIN,
-    O_DAY_START,
     O_HOPPER_KG,
     O_NIGHT_PELLETS,
-    O_NIGHT_START,
     O_PREHEAT,
     O_PREHEAT_MAX,
     WORK,
-)
-from ..logic import (
-    is_night,
-    parse_time,
 )
 from .util import float_state
 
@@ -102,10 +96,13 @@ class HopperMixin:
         """Auto: counts the pellets of each night; at night start, alerts when they will not last
         until the morning."""
         o = self.options
-        day_start, night_start = parse_time(o[O_DAY_START]), parse_time(o[O_NIGHT_START])
-        night = self.enabled and self.preset == AUTO and is_night(now, day_start, night_start)
+        night = self.enabled and self.preset == AUTO and self.planning(now).night
         since = self.state["night_from"]
+        if not night and self.enabled and self.preset == AUTO:
+            self._day_seen = now
         if night and since is None:
+            # A whole night only when its start is seen (day just before, NovaLink in Auto)
+            self.state["night_whole"] = self._day_seen is not None and now - self._day_seen <= timedelta(minutes=15)
             self.state["night_from"], self.state["night_kg"] = now, 0.0
             stock = self.stock_kg()
             need = self.night_need()
@@ -114,12 +111,10 @@ class HopperMixin:
             self._save()
         elif not night and since is not None:
             # A whole night only: counted from its start, and up to the morning
-            start = since.replace(hour=night_start.hour, minute=night_start.minute, second=0, microsecond=0)
-            whole = abs(since - start) <= timedelta(minutes=15) or abs(since - start) >= timedelta(hours=23, minutes=45)
-            if whole and self.preset == AUTO and self.enabled:
+            if self.state["night_whole"] and self.preset == AUTO and self.enabled:
                 self.state["last_night_kg"] = round(self.state["night_kg"], 2)
                 self._log(f"Pellets: {self.state['night_kg']:.1f} kg burnt last night")
-            self.state["night_from"], self.state["night_kg"] = None, 0.0
+            self.state["night_from"], self.state["night_kg"], self.state["night_whole"] = None, 0.0, False
             self._clear("night_pellets")
             self._save()
 

@@ -269,6 +269,11 @@ class HeatingMixin:
         self._save()
         if temperature is None:
             return
+        level = self.power_level()
+        if not power_changed and run["power"] is not None and level is not None and level != run["power"]:
+            # Not at the power it was planned for: the expected rise says nothing about it
+            self._log(f"Pre-heat not measured (power {level} instead of {run['power']})")
+            return
         hours = (now - start).total_seconds() / 3600 - run["ignition"] / 60
         gain = temperature - run["from"]
         if hours < 0.25 or gain < PREHEAT_MIN_GAIN:

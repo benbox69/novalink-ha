@@ -24,11 +24,9 @@ from ..const import (
     IGNITION,
     MANUAL,
     O_ADAPTIVE_POWER,
-    O_DAY_START,
     O_MAX_POWER,
     O_MAX_TEMPERATURE,
     O_MAX_WRITES,
-    O_NIGHT_START,
     O_POWER_STEP,
     O_PREFERRED_POWER,
     O_QUIET_NIGHT,
@@ -45,8 +43,6 @@ from ..logic import (
     Inputs,
     adapt_power,
     cycle_power,
-    is_night,
-    parse_time,
     preheat_power,
     quiet_night_power,
 )
@@ -109,7 +105,7 @@ class ActuatorsMixin:
         o = self.options
         if not self.entity(CONF_POWER):
             return
-        night = o[O_QUIET_NIGHT] and is_night(now, parse_time(o[O_DAY_START]), parse_time(o[O_NIGHT_START]))
+        night = o[O_QUIET_NIGHT] and self.planning(now).night
         current = self.power_level()
 
         if self.preset == MANUAL:
@@ -235,7 +231,9 @@ class ActuatorsMixin:
         working = self.state["working_since"]
         plan = d.preheat_until.isoformat()
         new, why = None, ""
-        if self.state["preheat_planned"] != plan and working is None and missing > 0:
+        # The power of the strategy at the start, also when the pre-heat begins on a stove already
+        # burning for the night (December 1: chained at 05:48, left at power 2 instead of 3)
+        if self.state["preheat_planned"] != plan and missing > 0 and (working is None or current < start):
             new = start
             why = f"pre-heat: {missing:.1f} °C in {hours_left:.1f} h"
             if current == new:

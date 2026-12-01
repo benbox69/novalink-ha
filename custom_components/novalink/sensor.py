@@ -10,6 +10,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfEnergy,
     UnitOfMass,
     UnitOfTemperature,
     UnitOfTime,
@@ -18,7 +19,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import NovaLinkConfigEntry, pellets
-from .const import CONF_PELLET_LEVEL
+from .const import CONF_PELLET_LEVEL, O_PELLET_KWH
 from .entity import NovaLinkEntity
 
 # Entities are updated by the controller, never polled
@@ -36,6 +37,8 @@ async def async_setup_entry(
             HeatingRate(c),
             EepromWrites(c),
             PelletsToday(c),
+            PelletsTotal(c),
+            PelletEnergy(c),
             BurningHours(c, "hours_since_cleaning", "hours_cleaning", "cleaning_interval"),
             BurningHours(c, "hours_since_service", "hours_service", "service_interval"),
         ]
@@ -148,6 +151,46 @@ class PelletsToday(NovaLinkEntity, SensorEntity):
             "last_night_kg": c.state["last_night_kg"],
             "night_need_kg": round(c.night_need(), 1),
         }
+
+
+class PelletsTotal(NovaLinkEntity, SensorEntity):
+    """Pellets burnt since NovaLink was installed: never reset, for the statistics."""
+
+    _attr_translation_key = "pellets_total"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, controller) -> None:
+        super().__init__(controller, "pellets_total")
+
+    @property
+    def native_value(self) -> float:
+        return round(self.controller.state["pellets_total"], 2)
+
+
+class PelletEnergy(NovaLinkEntity, SensorEntity):
+    """Energy of the pellets burnt, for the energy dashboard (gas or other sources)."""
+
+    _attr_translation_key = "pellet_energy"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, controller) -> None:
+        super().__init__(controller, "pellet_energy")
+
+    @property
+    def native_value(self) -> float:
+        c = self.controller
+        return round(c.state["pellets_total"] * float(c.options[O_PELLET_KWH]), 2)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"kwh_per_kg": float(self.controller.options[O_PELLET_KWH])}
 
 
 class BurningHours(NovaLinkEntity, SensorEntity):
