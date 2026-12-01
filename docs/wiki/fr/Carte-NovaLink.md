@@ -12,7 +12,7 @@ NovaLink, les entités sont trouvées automatiquement au premier réglage. Pour 
 | Sonde du poêle | `Room temperature`, `Température ambiante` | oui |
 | État du poêle | `Stove state (code)`, `Stove state`, `État du poêle (code)`, `État du poêle` | oui |
 | Consigne du poêle | `Thermostat setpoint`, `Consigne thermostat` | oui |
-| Niveau de puissance | choisi à la main | non |
+| Niveau de puissance | `Power level`, `Niveau de puissance`, `Puissance` (trouvé au premier réglage depuis la 2.19.1) | non |
 | Contact TERM | choisi à la main : `Thermostat demand` | non |
 | Battement | choisi à la main : `Heartbeat` (`NovaLink heartbeat` avant le composant `novalink`) | non |
 

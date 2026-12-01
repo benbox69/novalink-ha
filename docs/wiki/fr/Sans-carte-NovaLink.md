@@ -26,6 +26,10 @@ ESPHome :
 | Consigne du poêle | `Thermostat temperature` | `number` |
 | Température | `Room temperature` | `sensor` |
 
+Depuis la version 2.19.1, le **niveau de puissance** (`Power level`, un `number`) est aussi trouvé et gardé, sans
+apparaître sur l'écran des quatre entités. Il faut qu'il soit sur le même appareil et que l'état du poêle validé soit
+celui qui a été trouvé. Il est conseillé : sans lui, pas de puissance adaptative ni de nuit silencieuse.
+
 - Il faut au moins l'interrupteur et l'état du poêle **sur le même appareil**.
 - Les entités désactivées, ou déjà utilisées par un autre poêle dans NovaLink, sont ignorées.
 - Les textes d'état d'ESPHome sont compris.
@@ -35,8 +39,8 @@ ESPHome :
 
 Après l'ajout, dans *Configurer → Entités du poêle* :
 
-- **Niveau de puissance** (`Power level` dans l'exemple) : conseillé. Sans lui, pas de puissance adaptative ni de
-  nuit silencieuse.
+- **Niveau de puissance**, s'il n'a pas été trouvé au premier réglage (autre nom, ou installation faite avant la
+  2.19.1).
 - **Température des fumées** (`Fumes temperature`) : NovaLink repère alors un feu qui faiblit.
 
 Un [thermomètre dans la pièce](Sonde-de-piece) et une température extérieure restent conseillés.

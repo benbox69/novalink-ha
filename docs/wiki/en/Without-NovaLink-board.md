@@ -25,6 +25,10 @@ At setup, NovaLink fills in the four required entities when they carry the names
 | Stove setpoint | `Thermostat temperature` | `number` |
 | Temperature | `Room temperature` | `sensor` |
 
+Since version 2.19.1, the **power level** (`Power level`, a `number`) is also found and kept, without showing on the
+screen of the four entities. It must be on the same device, and the stove state you confirm must be the one found. It
+is recommended: without it, no adaptive power and no quiet night.
+
 - At least the switch and the stove state must be **on the same device**.
 - Disabled entities, or entities already used by another stove in NovaLink, are skipped.
 - The ESPHome state texts are understood.
@@ -34,7 +38,7 @@ At setup, NovaLink fills in the four required entities when they carry the names
 
 After adding the integration, in *Configure → Stove entities*:
 
-- **Power level** (`Power level` in the example): recommended. Without it, no adaptive power and no quiet night.
+- **Power level**, when it was not found at setup (another name, or installed before 2.19.1).
 - **Smoke temperature** (`Fumes temperature`): NovaLink then notices a weakening fire.
 
 A [room thermometer](Room-sensor) and an outdoor temperature are still recommended.

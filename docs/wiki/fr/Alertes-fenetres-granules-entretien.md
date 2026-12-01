@@ -164,15 +164,16 @@ La consommation utilisée pour la puissance du moment est :
 Depuis la version 2.19.0, deux capteurs comptent sans jamais repartir à zéro :
 
 - *Granulés : brûlés (total)*, en kg ;
-- *Granulés : énergie*, en kWh : le total en kg × l'*énergie d'un kg de granulés* (*Configurer → Granulés*,
+- *Granulés : énergie*, en kWh : les kg brûlés × l'*énergie d'un kg de granulés* (*Configurer → Granulés*,
   4,8 kWh/kg par défaut, valeur approchée pour des granulés EN plus A1).
 
 L'énergie est celle contenue dans les granulés, pas la chaleur reçue par la pièce. C'est une **estimation** : elle
 vient des kg brûlés calculés ci-dessus. Le capteur convient au tableau *Énergie* de Home Assistant (avec le gaz, ou
 une autre source).
 
-> Régler la valeur en kWh/kg **dès le début**. La changer recalcule tout le total : les statistiques font alors un
-> saut, ou prennent une baisse pour une remise à zéro.
+Depuis la version 2.19.1, chaque kg est compté **avec la valeur réglée au moment où il brûle**. Changer le réglage ne
+vaut que pour la suite : le total passé n'est jamais recalculé. Les kg comptés avant la 2.19.1 sont convertis une
+seule fois, avec la valeur en place à la première lecture. L'attribut `kwh_per_kg` donne la valeur réglée en ce moment.
 
 ### Alertes sur les granulés
 

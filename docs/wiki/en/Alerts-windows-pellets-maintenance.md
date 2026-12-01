@@ -162,14 +162,15 @@ The consumption used for the present power is:
 Since version 2.19.0, two sensors count without ever going back to zero:
 
 - *Pellets burnt (total)*, in kg;
-- *Pellets: energy*, in kWh: the total in kg × the *energy of a kg of pellets* (*Configure → Pellets*, 4.8 kWh/kg by
+- *Pellets: energy*, in kWh: the burnt kg × the *energy of a kg of pellets* (*Configure → Pellets*, 4.8 kWh/kg by
   default, an approximate value for EN plus A1 pellets).
 
 This is the energy contained in the pellets, not the heat the room receives. It is an **estimate**: it comes from the
 burnt kg computed above. The sensor suits the *Energy* dashboard of Home Assistant (with gas, or another source).
 
-> Set the kWh/kg value **from the start**. Changing it recomputes the whole total: the statistics then jump, or take a
-> drop for a reset.
+Since version 2.19.1, each kg is counted **with the value set when it burns**. A new setting only applies from then
+on: the past total is never recomputed. The kg counted before 2.19.1 are converted once, with the value in place at the
+first reading. The `kwh_per_kg` attribute gives the value set at the moment.
 
 ### Pellet alerts
 

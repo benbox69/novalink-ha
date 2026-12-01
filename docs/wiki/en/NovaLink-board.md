@@ -13,7 +13,7 @@ For another setup, see [Without a NovaLink board](Without-NovaLink-board).
 | Stove probe | `Room temperature`, `Température ambiante` | yes |
 | Stove state | `Stove state (code)`, `Stove state`, `État du poêle (code)`, `État du poêle` | yes |
 | Stove setpoint | `Thermostat setpoint`, `Consigne thermostat` | yes |
-| Power level | chosen by hand | no |
+| Power level | `Power level`, `Niveau de puissance`, `Puissance` (found at setup since 2.19.1) | no |
 | TERM contact | chosen by hand: `Thermostat demand` | no |
 | Heartbeat | chosen by hand: `Heartbeat` (`NovaLink heartbeat` before the `novalink` component) | no |
 
