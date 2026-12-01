@@ -185,8 +185,7 @@ class PelletEnergy(NovaLinkEntity, SensorEntity):
 
     @property
     def native_value(self) -> float:
-        c = self.controller
-        return round(c.state["pellets_total"] * float(c.options[O_PELLET_KWH]), 2)
+        return round(self.controller.energy_total(), 2)
 
     @property
     def extra_state_attributes(self) -> dict:

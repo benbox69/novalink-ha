@@ -15,6 +15,7 @@ from ..const import (
     DOMAIN,
     O_HOPPER_KG,
     O_NIGHT_PELLETS,
+    O_PELLET_KWH,
     O_PREHEAT,
     O_PREHEAT_MAX,
     WORK,
@@ -31,6 +32,13 @@ class HopperMixin:
         if code not in (WORK, BRAZIER_CLEANING):
             return 0.0
         return self.kg_rate(1 if self.regulating() else (self.power_level() or 1))
+
+    def energy_total(self) -> float:
+        """kWh of the pellets burnt since NovaLink was installed (the kg counted before 2.19.1 at the
+        energy set now)."""
+        if self.state["energy_total"] is None:
+            self.state["energy_total"] = self.state["pellets_total"] * float(self.options[O_PELLET_KWH])
+        return self.state["energy_total"]
 
     def kg_rate(self, level: int) -> float:
         """kg/h at a power level: learnt from the pellet level, else estimated."""
@@ -49,6 +57,8 @@ class HopperMixin:
         if kg > 0:
             self.state["pellets_today"] += kg
             self.state["pellets_total"] += kg
+            # Each kg with the energy set at that time: changing the setting never rewrites the past
+            self.state["energy_total"] = self.energy_total() + kg * float(self.options[O_PELLET_KWH])
             if self.state["night_from"] is not None:
                 self.state["night_kg"] += kg
             self._save()

@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from .const import (
+    CONF_POWER,
     CONF_SETPOINT,
     CONF_STATE,
     CONF_SWITCH,
@@ -26,6 +27,7 @@ NAMES: dict[str, tuple[str, tuple[str, ...]]] = {
         ("stove state (code)", "stove state", "stove status", "état du poêle (code)", "état du poêle"),
     ),
     CONF_SETPOINT: ("number", ("thermostat setpoint", "thermostat temperature", "consigne thermostat")),
+    CONF_POWER: ("number", ("power level", "niveau de puissance", "puissance")),
 }
 
 

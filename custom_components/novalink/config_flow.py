@@ -276,6 +276,7 @@ class NovaLinkConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._name = NAME
         self._entities: dict[str, str] = {}
+        self._detected: dict[str, str] = {}  # entities found on the board, the optional ones kept
 
     async def async_step_user(self, user_input: dict | None = None) -> ConfigFlowResult:
         """Required stove entities, pre-filled when a NovaLink board is found."""
@@ -283,10 +284,16 @@ class NovaLinkConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             errors = _entity_errors(self.hass, user_input)
             if not errors:
-                self._entities = dict(user_input)
+                # The optional entities found on the board (power level) come along, when the stove
+                # state chosen is the one of that board
+                same_board = self._detected.get(CONF_STATE) == user_input.get(CONF_STATE)
+                optional = {k: v for k, v in self._detected.items() if k not in REQUIRED_ENTITY_KEYS}
+                self._entities = {**(optional if same_board else {}), **user_input}
                 self._name = self._entities.pop(CONF_NAME).strip() or _free_name(self.hass)
                 return await self.async_step_start()
-        current = user_input or {CONF_NAME: _free_name(self.hass), **detect_entities(self.hass)}
+        if user_input is None:
+            self._detected = detect_entities(self.hass)
+        current = user_input or {CONF_NAME: _free_name(self.hass), **self._detected}
         name = vol.Schema({vol.Required(CONF_NAME, default=current[CONF_NAME]): selector.TextSelector()})
         return self.async_show_form(
             step_id="user",

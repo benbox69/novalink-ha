@@ -47,6 +47,7 @@ INITIAL_STATE: dict[str, Any] = {
     "preheat_ratios": [],  # measured / expected rise of the last pre-heats
     "pellets_today": 0.0,
     "pellets_total": 0.0,
+    "energy_total": None,  # kWh of the pellets burnt, each kg at the energy set when it burnt (None: not started)
     "night_from": None,  # Auto: night being counted since (None: day)
     "night_kg": 0.0,  # pellets burnt since then
     "night_whole": False,  # the night start was seen: a whole night is being counted
