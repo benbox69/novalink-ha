@@ -78,9 +78,14 @@ class CyclesMixin:
             self._alarm_since = now
             # Often 8 then 9, also in the middle of the work: an ignition failed only if it was
             # igniting, and a heating cut short says nothing about the room
+            cause = self.alarm_cause()[0]
             if previous in IGNITION and (self.state["cycle"] or {}).get("worked") is False:
-                # The alarm alert says it with its cause: one notification, not two
-                self._ignition_failed(notify=self.alarm_cause()[0] is None)
+                if cause == "no_pellets":
+                    # Nothing in the brazier: not a failure of the igniter, never a reason to stop trying
+                    self._log("Ignition stopped by the stove: no pellets")
+                else:
+                    # The alarm alert says it with its cause: one notification, not two
+                    self._ignition_failed(notify=cause is None)
             self.state["cycle"] = None
         if code == WORK:
             self._stop_asked = False
@@ -103,6 +108,10 @@ class CyclesMixin:
             if self._alarm_since is not None:
                 self._log("Alarm acknowledged")
             self.state["last_off"] = self._alarm_since or now
+            if self._alarm_since is not None and self.alarm_cause()[0] == "no_pellets":
+                # Out of pellets: no pellets left to burn in the brazier, nothing to wait for once the
+                # hopper is filled and the alarm acknowledged (December 3: 30 min for nothing)
+                self.state["last_off"] = None
             self._alarm_since = None
             self.state["lit_on_probe"] = False
         elif code not in ALARMS and code != FINAL_CLEANING:
