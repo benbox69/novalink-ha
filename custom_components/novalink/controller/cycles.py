@@ -109,9 +109,13 @@ class CyclesMixin:
                 self._log("Alarm acknowledged")
             self.state["last_off"] = self._alarm_since or now
             if self._alarm_since is not None and self.alarm_cause()[0] == "no_pellets":
-                # Out of pellets: no pellets left to burn in the brazier, nothing to wait for once the
-                # hopper is filled and the alarm acknowledged (December 3: 30 min for nothing)
-                self.state["last_off"] = None
+                if previous == FINAL_CLEANING:
+                    # Out of pellets, then a final cleaning: lit again right after it (December 3: lit at
+                    # once after 9 -> 0 it failed twice in 30 s, after 8 -> 6 -> 0 it worked)
+                    self.state["last_off"] = None
+                else:
+                    # Acknowledged without a cleaning: the whole minimum off time, from now
+                    self.state["last_off"] = now
             self._alarm_since = None
             self.state["lit_on_probe"] = False
         elif code not in ALARMS and code != FINAL_CLEANING:
