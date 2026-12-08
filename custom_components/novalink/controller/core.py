@@ -90,6 +90,7 @@ class StoveController(
         self._known_code: int | None = None
         self._alarm_since: datetime | None = None  # the stove went into an alarm (unknown after a restart)
         self._alarm_cause: str | None = None  # its cause, read while it lasts
+        self._failure_unexplained = False  # an ignition failure counted before the cause of its alarm was known
         self._day_seen: datetime | None = None  # last evaluation in the day, in Auto (whole nights)
         self._seen_power: int | None = None  # power level and stove setpoint last read, to see a change
         self._seen_setpoint: float | None = None  # made on the stove panel

@@ -10,6 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import (
     ALARM_CAUSES,
+    ALARM_TEXTS,
     BOARD_ALARM_CODE,
     BOARD_DISPLAY_TEXT,
     CONF_DAY_SCHEDULE,
@@ -160,13 +161,22 @@ class ReadingsMixin:
         return fixed_planning(now, self.options)
 
     def alarm_cause(self) -> tuple[str | None, str | None]:
-        """(cause key, text of the stove display) of an alarm, when the board publishes them."""
+        """(cause key, text of the stove display) of an alarm, when the board publishes them.
+
+        The display first: it changes with every alarm, while the alarm code of the X100 EVO stays as
+        it was after an acknowledgement (December 3: still 16 once acknowledged), so a new alarm could
+        be read with the cause of the former one. The code when the display says nothing known."""
+        display = self.board_value(BOARD_DISPLAY_TEXT)
+        text = (display or "").upper()
+        for words, cause in ALARM_TEXTS:
+            if words in text:
+                return cause, display
         raw = self.board_value(BOARD_ALARM_CODE)
         try:
             code = int(float(raw)) if raw is not None else 0
         except ValueError:
             code = 0
-        return ALARM_CAUSES.get(code), self.board_value(BOARD_DISPLAY_TEXT)
+        return ALARM_CAUSES.get(code), display
 
     def power_level(self) -> int | None:
         value = float_state(self.hass, self.entity(CONF_POWER))

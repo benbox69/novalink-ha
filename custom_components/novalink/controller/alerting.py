@@ -92,6 +92,8 @@ class AlertingMixin:
             cause, display = self.alarm_cause()
             if cause is not None:
                 self._alarm_cause = cause  # kept for the acknowledgement: the code may come late or be cleared
+                if cause == "no_pellets":
+                    self._no_pellets_after_all()
             weak = self._weak_seen
             ack = ("acknowledge",) if self.board_entity(BOARD_ACKNOWLEDGE, "button") else ()
             if (

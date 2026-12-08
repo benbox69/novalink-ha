@@ -86,6 +86,8 @@ class CyclesMixin:
                 else:
                     # The alarm alert says it with its cause: one notification, not two
                     self._ignition_failed(notify=cause is None)
+                    # Counted without a cause yet: taken back if the cause read later is "no pellets"
+                    self._failure_unexplained = cause is None
             self.state["cycle"] = None
         if code == WORK:
             self._stop_asked = False
@@ -118,6 +120,7 @@ class CyclesMixin:
                     # Acknowledged without a cleaning: the whole minimum off time, from now
                     self.state["last_off"] = now
             self._alarm_since = self._alarm_cause = None
+            self._failure_unexplained = False
             self.state["lit_on_probe"] = False
         elif code not in ALARMS and code != FINAL_CLEANING:
             self._alarm_since = self._alarm_cause = None
@@ -133,6 +136,19 @@ class CyclesMixin:
             self.state["short_stops"] = 1
             return True
         return False
+
+    def _no_pellets_after_all(self) -> None:
+        """The cause came after the alarm (the alarm code a moment after the state): an ignition that
+        stopped for lack of pellets is not a failure."""
+        if not self._failure_unexplained:
+            return
+        self._failure_unexplained = False
+        self.state["failed_ignitions"] = max(self.state["failed_ignitions"] - 1, 0)
+        self._clear("ignition_failed")
+        if not self.ignition_blocked:
+            self._clear("ignition_blocked")
+        self._save()
+        self._log("Ignition stopped by the stove: no pellets (not counted as a failure)")
 
     def _ignition_failed(self, notify: bool = True) -> None:
         self.state["failed_ignitions"] += 1
