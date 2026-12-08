@@ -204,7 +204,6 @@ class ActuatorsMixin:
             needed=self.needed,
             weak_fire=self.weak_fire or self.near_limit(),
             lower_at_goal=self.preset not in HYSTERESIS_PRESETS,
-            settle_at=d.target if d.status == "auto_day" else None,
         )
         if new is None or new == current:
             return
@@ -212,8 +211,6 @@ class ActuatorsMixin:
             why = f"room rising {self.rise:.1f} °C/h, {self.needed:.1f} needed to be at {fmt(goal)} °C in time"
         elif current is not None and current > maximum:
             why = "quiet night" if night else "maximum power"
-        elif d.status == "auto_day" and temperature is not None and d.target is not None and temperature >= d.target:
-            why = f"{fmt(d.target)} °C reached, on gently to {fmt(goal)} °C"
         else:
             why = f"{fmt(goal)} °C reached"
         if await self._write(CONF_POWER, new, now, f"power {current} → {new} ({why})"):
@@ -242,13 +239,9 @@ class ActuatorsMixin:
         elif working is not None:
             step = timedelta(minutes=o[O_POWER_STEP])
             changed = self.state["power_changed"]
-            # Target reached before the day: the preferred power until then, at once (November 26: 20 °C
-            # at 06:14, then 21.5 °C at 07:30 at power 3)
-            floor = min(max(int(o[O_PREFERRED_POWER]), self.power_range()[0]), maximum)
-            if missing <= 0 and current > floor:
-                new = preheat_power(missing, hours_left, self.rise, current, maximum, floor)
-                why = f"pre-heat: {fmt(d.target)} °C reached {hours_left:.1f} h early"
-            elif current > maximum or (now - working >= step and (changed is None or now - changed >= step)):
+            # Target reached before the day: the power is kept, the stove goes on to its stop threshold and
+            # stops (December 7: lowered to 2 at 07:45, it then heated at 2 all day to reach 20 °C at 19:09)
+            if current > maximum or (now - working >= step and (changed is None or now - changed >= step)):
                 new = preheat_power(
                     missing, hours_left, None if self.weak_fire or self.near_limit() else self.rise, current, maximum
                 )

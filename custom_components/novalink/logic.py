@@ -422,7 +422,6 @@ def adapt_power(
     needed: float | None,
     weak_fire: bool = False,
     lower_at_goal: bool = True,
-    settle_at: float | None = None,
 ) -> int | None:
     """Adaptive power: new power level to write, or None.
 
@@ -434,9 +433,6 @@ def adapt_power(
 
     `goal`: the temperature where the stove stops (stop threshold), or the target when it regulates
     on its own.
-    `settle_at`: once the room is there (the day target after a pre-heat), back to the preferred power
-    at once and never up: the rest of the way to the stop threshold is done gently (November 29:
-    power 4 of the pre-heat kept after day start, the room at 20.1 °C for a stop at 21).
     """
     if current is None:
         return None
@@ -445,8 +441,6 @@ def adapt_power(
     if working_since is None or temperature is None or goal is None:
         return None
     preferred = min(preferred, maximum)
-    if settle_at is not None and temperature >= settle_at:
-        return preferred if current > preferred else None
     step = timedelta(minutes=step_minutes)
     if now - working_since < step or (last_change is not None and now - last_change < step):
         return None
@@ -492,15 +486,12 @@ def preheat_power(
     measured: float | None,
     current: int,
     maximum: int,
-    reached: int | None = None,
 ) -> int | None:
     """Next power level of a running pre-heat, to be on time: compares what the room does with
-    what is needed. Never down while the target is not reached, except to the maximum; once it is,
-    down to `reached` (the preferred power) until the day starts. None = keep."""
+    what is needed. Never down, except to the maximum: the target reached early, the stove goes on
+    to its stop threshold at the same power. None = keep."""
     if current > maximum:
         return maximum
-    if missing <= 0 and reached is not None and current > reached:
-        return reached
     if measured is None or missing <= 0 or hours_left < 0.25:
         return None
     needed = missing / hours_left
