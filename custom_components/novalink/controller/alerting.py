@@ -90,6 +90,8 @@ class AlertingMixin:
             self._clear("reachable")
         if code in ALARMS:
             cause, display = self.alarm_cause()
+            if cause is not None:
+                self._alarm_cause = cause  # kept for the acknowledgement: the code may come late or be cleared
             weak = self._weak_seen
             ack = ("acknowledge",) if self.board_entity(BOARD_ACKNOWLEDGE, "button") else ()
             if (

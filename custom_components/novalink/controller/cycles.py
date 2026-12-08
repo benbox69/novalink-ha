@@ -78,7 +78,7 @@ class CyclesMixin:
             self._alarm_since = now
             # Often 8 then 9, also in the middle of the work: an ignition failed only if it was
             # igniting, and a heating cut short says nothing about the room
-            cause = self.alarm_cause()[0]
+            cause = self._alarm_cause = self.alarm_cause()[0]
             if previous in IGNITION and (self.state["cycle"] or {}).get("worked") is False:
                 if cause == "no_pellets":
                     # Nothing in the brazier: not a failure of the igniter, never a reason to stop trying
@@ -108,7 +108,8 @@ class CyclesMixin:
             if self._alarm_since is not None:
                 self._log("Alarm acknowledged")
             self.state["last_off"] = self._alarm_since or now
-            if self._alarm_since is not None and self.alarm_cause()[0] == "no_pellets":
+            # The cause seen during the alarm: some boards clear their alarm code with the acknowledgement
+            if self._alarm_since is not None and (self._alarm_cause or self.alarm_cause()[0]) == "no_pellets":
                 if previous == FINAL_CLEANING:
                     # Out of pellets, then a final cleaning: lit again right after it (December 3: lit at
                     # once after 9 -> 0 it failed twice in 30 s, after 8 -> 6 -> 0 it worked)
@@ -116,10 +117,10 @@ class CyclesMixin:
                 else:
                     # Acknowledged without a cleaning: the whole minimum off time, from now
                     self.state["last_off"] = now
-            self._alarm_since = None
+            self._alarm_since = self._alarm_cause = None
             self.state["lit_on_probe"] = False
         elif code not in ALARMS and code != FINAL_CLEANING:
-            self._alarm_since = None
+            self._alarm_since = self._alarm_cause = None
         self._save()
 
     def _stopped_by_hand(self, now: datetime) -> bool:
