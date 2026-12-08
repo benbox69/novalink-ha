@@ -60,10 +60,9 @@ As long as the day target is not reached, after each *delay between two changes*
 room is going to be late. It does not go down (except to respect the maximum power). No increase within 2 °C of the
 maximum temperature.
 
-**Target reached before the day starts**: NovaLink goes back to the *preferred power* at once (within the limits of
-the stove and of the maximum power). The stove keeps heating and the room rises gently towards the stop threshold,
-instead of overshooting before you wake up. From the start of the day, the Auto rules apply: see
-[adaptive power](Adaptive-power) for the end of the rise.
+**Target reached before the day starts** (since 2.19.4): the power is kept. The stove goes on up to the stop
+threshold, then stops. Before this version, NovaLink went down to the preferred power, and the stove could then heat
+all day at a low power.
 
 Only real readings count (less than 10 min old). A value repeated by the thermometer only counts after 2 min: some
 send the former value again just before the new one.
@@ -106,7 +105,6 @@ Since version 2.19.0, a pre-heat that did not run at its planned power is not me
 - Start at 04:46, target reached at 06:14: 1 h 16 too early. The real rise was close to 1.9 °C/h at first.
 - That same morning, NovaLink learnt power 3 (median 1.16 °C/h). The calculation for the next day gave a start about
   40 min later.
-- The room was at 20 °C at 06:14 and the stove carried on at power 3: 21.5 °C at 07:30. The return to the preferred
-  power once the target is reached comes from that morning (version 2.13.0).
+- The room was at 20 °C at 06:14 and the stove carried on at power 3: 21.5 °C at 07:30.
 - The next day (November 27), the room rose by 1.75 °C/h at power 3 from 17.1 °C, instead of the 1.14 expected: 20 °C
   reached 52 min too early. The correction from past pre-heats comes from there.

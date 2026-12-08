@@ -19,10 +19,18 @@ Le poêle garde toutes ses sécurités d'origine. NovaLink et la carte en ajoute
   l'alarme**, puisque le poêle est arrêté depuis. Après une longue alarme, il n'y a donc plus d'attente une fois le
   poêle éteint. Le journal indique `Alarm acknowledged`. Si Home Assistant a redémarré pendant l'alarme, le repos
   compte à partir de l'arrêt.
+- **Alarme « plus de granulés »** (depuis la 2.19.3, avec la [cause d'alarme](Alertes-fenetres-granules-entretien#cause-dune-alarme)) :
+  si le poêle fait son nettoyage final après l'acquittement, NovaLink peut le rallumer **dès la fin de ce nettoyage**.
+  S'il repasse directement à l'arrêt, sans nettoyage, le repos minimum entier s'applique, à partir de l'acquittement.
+  Depuis la 2.19.5, la cause est lue pendant l'alarme et gardée jusqu'à l'acquittement : la règle vaut aussi avec une
+  carte qui efface son code d'alarme à ce moment-là, ou qui le publie un peu après l'état.
 - **Durée minimale de chauffe** (30 min) avant un arrêt sur le seuil, sauf si la pièce le dépasse de 1 °C.
 - **Échecs d'allumage** : après 2 échecs de suite, NovaLink n'essaie plus (les granulés s'accumuleraient dans le
   brasero) et prévient. Choisir un mode relance les essais. Ne comptent pas : un allumage arrêté depuis Home
-  Assistant, ni, une fois de suite, une coupure dans les 5 premières minutes sans alarme (arrêt au panneau).
+  Assistant, ni, une fois de suite, une coupure dans les 5 premières minutes sans alarme (arrêt au panneau), ni un allumage arrêté par le poêle pour « plus
+  de granulés ». Si la cause n'arrive qu'après le début de l'alarme, l'échec déjà compté est retiré (depuis la 2.19.6) ;
+  le journal indique `Ignition stopped by the stove: no pellets (not counted as a failure)`. La notification d'échec,
+  elle, a pu déjà partir.
 
 ### Température maximale
 

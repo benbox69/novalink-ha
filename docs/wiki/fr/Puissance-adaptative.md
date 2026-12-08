@@ -25,13 +25,10 @@ Après chaque *délai entre deux changements*, NovaLink compare la montée réel
 pour être à l'heure. Si elle est trop lente (moins de 90 %), il monte d'un niveau.
 
 Il ne redescend pas avant la fin de la chauffe : une chauffe courte à forte puissance vaut mieux qu'une longue.
-Les exceptions : Confort et Boost redescendent une fois la cible atteinte, le [préchauffage](Prechauffage) revient à la
-puissance préférée quand la cible du jour est atteinte avant l'heure, et Auto fait de même le jour.
+Seuls Confort et Boost redescendent une fois la cible atteinte.
 
-**Auto, le jour** (depuis la 2.16.1) : dès que la pièce atteint la cible du jour, souvent juste après un
-préchauffage, NovaLink revient **tout de suite** à la *puissance préférée*, sans attendre le délai entre deux
-changements. Tant que la pièce est à la cible ou au-dessus, il ne remonte plus la puissance. La fin de la montée,
-jusqu'au seuil d'arrêt, se fait doucement.
+En Auto, le [préchauffage](Prechauffage) et le jour suivent la même règle (depuis la 2.19.4) : cible atteinte, NovaLink
+ne redescend pas à la puissance préférée. Le poêle continue à la même puissance jusqu'au seuil d'arrêt, puis s'arrête.
 
 Limites toujours respectées : *puissance maximale*, nuit silencieuse, et pas de hausse à moins de 2 °C de la
 température maximale.

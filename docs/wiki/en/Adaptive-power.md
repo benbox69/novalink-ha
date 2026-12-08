@@ -25,13 +25,10 @@ After each *delay between two changes*, NovaLink compares the real rise of the r
 time. When it is too slow (below 90 %), it goes one level up.
 
 It does not go back down before the end of the heating: a short heating at a high power is better than a long one.
-The exceptions: Comfort and Boost go down once the target is reached, the [pre-heat](Pre-heat) goes back to the
-preferred power when the day target is reached early, and Auto does the same during the day.
+Only Comfort and Boost go down once the target is reached.
 
-**Auto, daytime** (since 2.16.1): as soon as the room reaches the day target, often just after a pre-heat, NovaLink
-goes back to the *preferred power* **at once**, without waiting for the delay between two changes. While the room is
-at the target or above, it does not raise the power again. The rest of the rise, up to the stop threshold, is done
-gently.
+In Auto, the [pre-heat](Pre-heat) and the day follow the same rule (since 2.19.4): once the target is reached, NovaLink
+does not go down to the preferred power. The stove goes on at the same power up to the stop threshold, then stops.
 
 Limits always apply: *maximum power*, quiet night, and no increase within 2 °C of the maximum temperature.
 

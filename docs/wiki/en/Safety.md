@@ -19,10 +19,19 @@ The stove keeps all its original safety features. NovaLink and the board add mor
   the alarm**, since the stove has been stopped from then on. After a long alarm, there is therefore no more waiting
   once the stove is off. The logbook shows `Alarm acknowledged`. If Home Assistant restarted during the alarm, the
   time counts from the stop.
+- **"No more pellets" alarm** (since 2.19.3, with the [alarm cause](Alerts-windows-pellets-maintenance#cause-of-an-alarm)):
+  when the stove runs its final cleaning after the acknowledgement, NovaLink may light it again **as soon as that
+  cleaning ends**. When it goes straight back to off, without cleaning, the whole minimum off time applies, from the
+  acknowledgement.
+  Since 2.19.5, the cause is read during the alarm and kept until the acknowledgement: the rule also works with a board
+  that clears its alarm code at that moment, or publishes it a little after the state.
 - **Minimum burn time** (30 min) before a stop on the threshold, unless the room is 1 °C over it.
 - **Failed ignitions**: after 2 failures in a row, NovaLink stops trying (pellets would pile up in the brazier) and
   warns you. Choosing a preset resumes. These do not count: an ignition stopped from Home Assistant, nor, once in a
-  row, one cut within the first 5 minutes without alarm (stop on the stove panel).
+  row, one cut within the first 5 minutes without alarm (stop on the stove panel), nor an ignition stopped by the stove for "no more
+  pellets". When the cause only comes after the alarm started, the failure already counted is taken back (since
+  2.19.6); the logbook shows `Ignition stopped by the stove: no pellets (not counted as a failure)`. The failure
+  notification may already have been sent.
 
 ### Maximum temperature
 

@@ -30,13 +30,18 @@ Depuis la version 2.17.0, l'alerte d'alarme donne la cause si la [carte NovaLink
 `Alarm code` et `Display text` (texte de l'écran du poêle), sur le même appareil que l'état du poêle. NovaLink les
 trouve tout seul : il n'y a rien à régler.
 
+Depuis la version 2.19.6, la cause est lue **d'abord sur le texte de l'écran** (`MANQUE GRANULES`, `MANQUE ALLUMAGE`,
+`SONDE FUMEE`), puis sur `Alarm code` si l'écran ne dit rien de connu. En effet, le X100 EVO garde l'ancien code après
+un acquittement : une nouvelle alarme pouvait être lue avec la cause précédente. Ces textes sont ceux d'un poêle en
+français ; dans une autre langue, seul le code sert, avec ce risque.
+
 Les codes ci-dessous ont été mesurés sur un X100 EVO.
 
 | `Alarm code` | Alerte | Que faire |
 |---|---|---|
 | 0x08 | Échec d'allumage (écran `MANQUE ALLUMAGE`) | Trémie vide, granulés qui ne descendent plus, brasero encrassé ou bougie : vider le brasero et remplir la trémie |
 | 0x10 | Plus de granulés (écran `MANQUE GRANULES`, feu qui s'éteint en travail) | Remplir la trémie et vider le brasero |
-| 0x01 | Sonde des fumées | Vérifier la sonde et son connecteur |
+| 0x01 | Sonde des fumées (écran `SONDE FUMEE`) | Vérifier la sonde et son connecteur |
 
 - Ensuite, **acquitter l'alarme** : sur le poêle, ou avec le [bouton de la notification](#bouton-acquitter). Sur le
   X100 EVO, éteindre puis rallumer le poêle depuis Home Assistant n'acquitte pas une alarme en mémoire (code 9) :
@@ -49,7 +54,8 @@ Les codes ci-dessous ont été mesurés sur un X100 EVO.
 - Si le [feu faiblissait](Puissance-adaptative) juste avant et que la cause est « plus de granulés » ou inconnue,
   l'alerte le dit : probablement plus de granulés.
 - Un échec d'allumage qui finit en alarme avec une cause connue envoie **une seule** notification, celle de la
-  cause. L'échec compte quand même dans les essais (voir [Sécurités](Securites)).
+  cause. L'échec compte quand même dans les essais, sauf pour « plus de granulés » (depuis la 2.19.3, voir
+  [Sécurités](Securites)).
 
 ### Bouton Acquitter
 

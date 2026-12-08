@@ -29,13 +29,18 @@ Since version 2.17.0, the alarm alert gives the cause when the [NovaLink board](
 `Alarm code` and `Display text` sensors (text of the stove display), on the same device as the stove state. NovaLink
 finds them on its own: there is nothing to set.
 
+Since version 2.19.6, the cause is read **from the display text first** (`MANQUE GRANULES`, `MANQUE ALLUMAGE`,
+`SONDE FUMEE`), then from `Alarm code` when the display says nothing known. The X100 EVO keeps its former code after an
+acknowledgement, so a new alarm could be read with the previous cause. These texts are those of a stove set to French;
+in another language, only the code is used, with that risk.
+
 The codes below were measured on an X100 EVO. The display texts are those of a stove set to French.
 
 | `Alarm code` | Alert | What to do |
 |---|---|---|
 | 0x08 | Failed ignition (display `MANQUE ALLUMAGE`) | Empty hopper, pellets no longer coming down, dirty brazier or igniter: empty the brazier and fill the hopper |
 | 0x10 | No more pellets (display `MANQUE GRANULES`, fire going out while working) | Fill the hopper and empty the brazier |
-| 0x01 | Smoke probe | Check the probe and its connector |
+| 0x01 | Smoke probe (display `SONDE FUMEE`) | Check the probe and its connector |
 
 - Then **acknowledge the alarm**: on the stove, or with the [button of the notification](#acknowledge-button). On the
   X100 EVO, switching the stove off and on from Home Assistant does not acknowledge an alarm in memory (code 9):
@@ -48,7 +53,7 @@ The codes below were measured on an X100 EVO. The display texts are those of a s
 - When the [fire was weak](Adaptive-power) just before and the cause is "no more pellets" or unknown, the alert says
   so: probably no more pellets.
 - A failed ignition ending in an alarm with a known cause sends **one** notification, the cause. The failure still
-  counts among the attempts (see [Safety](Safety)).
+  counts among the attempts, except for "no more pellets" (since 2.19.3, see [Safety](Safety)).
 
 ### Acknowledge button
 

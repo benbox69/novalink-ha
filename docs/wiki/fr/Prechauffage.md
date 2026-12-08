@@ -60,10 +60,9 @@ Tant que la cible du jour n'est pas atteinte, après chaque *délai entre deux c
 si la pièce va être en retard. Il ne descend pas (sauf pour respecter la puissance maximale). Pas de hausse à moins
 de 2 °C de la température maximale.
 
-**Cible atteinte avant le début du jour** : NovaLink revient tout de suite à la *puissance préférée* (dans les limites
-du poêle et de la puissance maximale). Le poêle continue de chauffer et la pièce monte doucement vers le seuil
-d'arrêt, au lieu de le dépasser avant le réveil. À partir du début du jour, les règles d'Auto s'appliquent : voir la
-[puissance adaptative](Puissance-adaptative) pour la fin de la montée.
+**Cible atteinte avant le début du jour** (depuis la 2.19.4) : la puissance est gardée. Le poêle continue jusqu'au
+seuil d'arrêt, puis s'arrête. Avant cette version, NovaLink redescendait à la puissance préférée, et le poêle pouvait
+ensuite chauffer toute la journée à petite puissance.
 
 Seules les vraies mesures comptent (de moins de 10 min). Une valeur répétée par le thermomètre ne compte qu'après
 2 min : certains renvoient l'ancienne valeur juste avant la nouvelle.
@@ -109,7 +108,6 @@ Le thermostat affiche la correction (`preheat_correction`, 1 sans mesure) et le 
   début.
 - Le matin même, NovaLink a appris la puissance 3 (1,16 °C/h en médiane). Le calcul pour le lendemain donnait un
   départ environ 40 min plus tard.
-- La pièce était à 20 °C à 6 h 14 et le poêle a continué en puissance 3 : 21,5 °C à 7 h 30. La règle du retour à la
-  puissance préférée, une fois la cible atteinte, vient de ce matin-là (version 2.13.0).
+- La pièce était à 20 °C à 6 h 14 et le poêle a continué en puissance 3 : 21,5 °C à 7 h 30.
 - Le lendemain (27 novembre), la pièce est montée de 1,75 °C/h en puissance 3 depuis 17,1 °C, au lieu des
   1,14 attendus : 20 °C atteints 52 min trop tôt. La correction d'après les préchauffages passés vient de là.
